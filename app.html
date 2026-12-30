@@ -3,7 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tasks</title>
+<title>Sprint Tasks</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon.png"><link rel="icon" href="/icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sprint Tasks"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F2F2F7">
 <script src="sdk.js"></script>
 <style>
 :root{--bg:#F2F2F7;--card:#fff;--text:#1C1C1E;--sub:#636368;--line:#E3E3E8;--fill:#E3E3E8;--pill:#EDEDF1;--ring:#8E8E93;--off:#A1A1A6;
@@ -16,7 +21,7 @@ button,input,textarea,select{font:inherit;letter-spacing:inherit;color:inherit}
 button{border:0;padding:0;background:none;cursor:pointer;touch-action:manipulation}
 button:focus-visible,select:focus-visible{outline:3px solid var(--link);outline-offset:1px}
 h1,h2,p{margin:0}
-#root{max-width:560px;margin:0 auto;padding:16px 16px calc(120px + env(safe-area-inset-bottom))}
+#root{max-width:560px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(120px + env(safe-area-inset-bottom))}
 .big{font-size:34px;line-height:41px;font-weight:700;letter-spacing:-.8px;padding:0 4px;overflow-wrap:anywhere}
 .sub{font-size:15px;line-height:20px;letter-spacing:-.1px;color:var(--sub)}
 .h2{font-size:20px;line-height:25px;font-weight:600;margin:24px 4px 8px}
@@ -34,7 +39,7 @@ h1,h2,p{margin:0}
 .check i{width:26px;height:26px;border-radius:13px;border:2px solid var(--ring);display:grid;place-items:center}
 .check i svg{opacity:0;color:#fff}.on .check i{background:var(--blue);border-color:var(--blue)}.on .check i svg{opacity:1}.on .name{color:var(--sub)}
 .glass{background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);box-shadow:inset 0 1px 1px var(--edge),inset 0 0 0 1px var(--edge),0 0 0 .5px var(--shade),0 8px 26px var(--shade)}
-.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;position:sticky;top:0;z-index:3;margin:-16px -16px 0;padding:12px 16px 8px}
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;position:sticky;top:0;z-index:3;margin:calc(-16px - env(safe-area-inset-top)) -16px 0;padding:calc(12px + env(safe-area-inset-top)) 16px 8px}
 .top::before{content:"";position:absolute;z-index:-1;inset:0 0 -18px;pointer-events:none;background:linear-gradient(var(--bg) 62%,transparent)}
 .top h1{font-size:17px;font-weight:600}
 .round{width:44px;height:44px;border-radius:22px;display:grid;place-items:center}
@@ -103,7 +108,8 @@ select.pill{border:0;appearance:none;-webkit-appearance:none;height:44px;border-
 .meter{height:8px;border-radius:4px;background:var(--fill);overflow:hidden}.meter i{display:block;height:8px;border-radius:4px;background:var(--blue);width:calc(var(--v)*1%);transition:width .6s var(--spring)}
 .seg,.tabs{position:relative}.seg button,.tabs button{position:relative;z-index:1}
 .seg>i,.tabs>i{position:absolute;z-index:0;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:22px;background:var(--card);box-shadow:0 2px 8px rgba(0,0,0,.14);transform:translateX(calc(var(--v)*100%));transition:transform .45s var(--spring)}
-.seg.two{grid-template-columns:1fr 1fr}.seg.two>i{width:calc((100% - 6px)/2)}
+.seg{grid-template-columns:repeat(var(--n,3),1fr)}.seg>i{width:calc((100% - 6px)/var(--n,3))}
+.sprints{display:flex;align-items:center;gap:6px;margin-top:4px}.sprints .seg{flex:1;margin:0}.sprints .round{flex:none;background:var(--fill);width:50px;height:50px;border-radius:25px}
 .dark .seg>i{background:#636366}
 .tabs>i{top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:28px;background:var(--press);box-shadow:none}
 .seg .sel,.dark .seg .sel,.tabs .sel{background:none;box-shadow:none}
@@ -147,6 +153,13 @@ select.pill{border:0;appearance:none;-webkit-appearance:none;height:44px;border-
 @keyframes gone{to{opacity:0}}@keyframes arrive{from{opacity:0;transform:scale(.985)}}
 .in-push{animation:from-right .4s var(--ease)}.in-pop{animation:from-left .36s var(--ease)}.in-up{animation:from-below .44s var(--ease)}.in-down,.in-fade{animation:arrive .28s var(--ease)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;transition:none!important}}
+.titles{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.titles .face{width:44px;height:44px;border-radius:22px;font-size:15px;background:var(--fill)}
+.welcome{min-height:calc(100vh - 150px);display:flex;flex-direction:column;justify-content:center;text-align:center;gap:10px}
+.welcome img{width:96px;height:96px;border-radius:22px;margin:0 auto 10px;box-shadow:0 10px 30px var(--shade)}
+.welcome .main,.wide{display:grid;place-items:center;width:100%;height:54px;border-radius:28px;font-weight:600;text-decoration:none}
+.num{font-size:56px;line-height:64px;font-weight:700;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.steps{text-align:left;margin:8px 0 0}
 .empty{text-align:center;padding:36px 24px}.empty h2{font-size:20px;line-height:26px;margin-bottom:6px}
 #toast{position:fixed;z-index:9;left:16px;right:16px;bottom:calc(98px + env(safe-area-inset-bottom));max-width:528px;margin:auto;display:none;align-items:center;gap:12px;padding:12px 18px;border-radius:26px;background:#1C1C1E;color:#fff;font-size:15px;line-height:20px;box-shadow:0 10px 30px rgba(0,0,0,.3);animation:rise .5s var(--spring)}@keyframes rise{from{transform:translateY(60px) scale(.9);opacity:0}}
 .dark #toast{background:#3A3A3C}#toast button{min-height:32px;padding:0 4px;color:#7CB8FF;font-weight:600}
@@ -196,11 +209,12 @@ const tap = () => has('6.1') && tg.HapticFeedback.selectionChanged();
 
 async function call(path, body, file) {
   const lost = "Can't reach your bot. Check your internet and try again.";
-  const headers = { 'X-Telegram-Data': signed, 'Content-Type': file ? 'application/octet-stream' : 'application/json' };
+  const headers = { ...(signed ? { 'X-Telegram-Data': signed } : { 'X-App': '1' }), 'Content-Type': file ? 'application/octet-stream' : 'application/json' };
   if (file) headers['X-File-Name'] = encodeURIComponent(file.name);
-  const r = await fetch('api/' + path, { method: body || file ? 'POST' : 'GET', headers, body: file || (body && JSON.stringify(body)),
+  const r = await fetch((path[0] === '/' ? '' : '/api/') + path, { method: body || file ? 'POST' : 'GET', headers, body: file || (body && JSON.stringify(body)),
     signal: AbortSignal.timeout ? AbortSignal.timeout(file ? 180000 : 15000) : undefined }).catch(() => { throw new Error(lost); });
   const out = await r.json().catch(() => ({ error: lost }));
+  if (r.status === 401 && !signed && path[0] !== '/') { data = null; closeSheet(); welcome(); throw new Error('Sign in to continue.'); }
   if (!r.ok || out.error) throw new Error(out.error || 'Something went wrong. Try again.');
   return out;
 }
@@ -248,13 +262,18 @@ const size = (n) => n < 1e6 ? Math.max(1, Math.round(n / 1e3)) + ' KB' : (n / 1e
 const ring = (k, key) => '<span class="ring s-' + k + (won(k) || gone(k) ? ' full' : '') + '" aria-hidden="true" data-k="' + key + '" style="--v:' + FILL[k] + '"><svg viewBox="0 0 26 26"><circle class="t" cx="13" cy="13" r="11"/><circle class="a" cx="13" cy="13" r="11" pathLength="100"' + (FILL[k] ? '' : ' style="opacity:0"') + '/></svg><em>' + (won(k) ? I.tick : k === 'ended' ? svg('<path d="M4 4l8 8M12 4l-8 8"/>', 14, 16, 2.4) : k === 'changed' ? svg('<path d="M2.5 5.5h10M10 3l2.5 2.5L10 8M13.5 11h-10M6 8.5L3.5 11 6 13.5"/>', 15, 16, 1.8) : k.startsWith('fail') ? '!' : '') + '</em></span>';
 const named = (t) => t.sprint && t.title.startsWith(data.team) ? '<span class="lead">' + esc(data.team) + '</span> ' + esc(t.title.slice(data.team.length).trim()) : esc(t.title);
 const bare = (t) => t.sprint && t.title.startsWith(data.team) ? t.title.slice(data.team.length).trim() : t.title;
-const face = (n) => n ? '<span class="face" title="' + esc(n) + '" aria-label="' + esc(n) + '">' + esc([...n.split(/\s+/).map((w) => [...w][0]).join('')].slice(0, 2).join('').toUpperCase()) + '</span>' : '';
-const seg = (key, act, items, at, two) => '<div class="seg' + (two ? ' two' : '') + '"><i data-k="' + key + '" style="--v:' + at + '"></i>' + items.map((x, i) => '<button data-act="' + act + '" data-v="' + i + '" aria-pressed="' + (i === at) + '" class="' + (i === at ? 'sel' : '') + '">' + x + '</button>').join('') + '</div>';
+const initials = (n) => esc([...n.split(/\s+/).map((w) => [...w][0]).join('')].slice(0, 2).join('').toUpperCase());
+const face = (n) => n ? '<span class="face" title="' + esc(n) + '" aria-label="' + esc(n) + '">' + initials(n) + '</span>' : '';
+const seg = (key, act, items, at) => '<div class="seg" style="--n:' + items.length + '"><i data-k="' + key + '" style="--v:' + at + '"></i>' + items.map((x, i) => '<button data-act="' + act + '" data-v="' + i + '" aria-pressed="' + (i === at) + '" class="' + (i === at ? 'sel' : '') + '">' + x + '</button>').join('') + '</div>';
 const monthOf = (sp) => { const [y, m] = sp.split('-').map(Number); return M[m - 1] + ' ' + y; };
-const moveMonth = (sp, n) => { const [y, m, k] = sp.split('-').map(Number), d = new Date(y, m - 1 + n, 1); return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + k; };
+const moveMonth = (sp, n) => { const [y, m, k] = sp.split('-').map(Number), d = new Date(y, m - 1 + n, 1); const to = d.getFullYear() + '-' + two(d.getMonth() + 1); return to + '-' + Math.min(k, data.counts[to] || data.normal); };
+const countOf = (sp) => data.counts[sp.slice(0, 7)] || data.normal;
+const sprintSeg = (key, act, sp) => { const n = countOf(sp);
+  return '<div class="sprints">' + seg(key + sp.slice(0, 7) + n, act, Array.from({ length: n }, (_, i) => (n > 3 ? '' : 'Sprint ') + (i + 1)), +sp.slice(-1) - 1) +
+    (n < data.most ? '<button class="round link" data-act="addSprint" aria-label="Add Sprint ' + (n + 1) + '">' + I.more + '</button>' : '') + '</div>'; };
 const sprintText = (sp) => 'Sprint ' + sp.slice(-1) + ', ' + monthOf(sp);
 const monthRow = (sp, act) => '<div style="display:flex;align-items:center"><button class="round link" data-act="' + act + '" data-v="-1" aria-label="Previous month">' + I.prev + '</button><b class="grow" style="text-align:center;font-weight:600">' + monthOf(sp) + '</b><button class="round link" data-act="' + act + '" data-v="1" aria-label="Next month">' + I.next + '</button></div>';
-const me = () => { const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user; return u ? [u.first_name, u.last_name].filter(Boolean).join(' ') : ''; };
+const me = () => data.me;
 const bar = () => '<div class="bar"><nav class="tabs glass" aria-label="Main"><i data-k="tabs" style="--v:' + ['today', 'sprint', 'all'].indexOf(view) + '"></i>' +
   [['today', 'Today'], ['sprint', 'Sprint'], ['all', 'All tasks']].map(([v, n]) => '<button data-act="tab" data-v="' + v + '" class="' + (view === v ? 'sel' : '') + '"' +
     (view === v ? ' aria-current="page"' : '') + '>' + I[v] + n + '</button>').join('') +
@@ -267,22 +286,23 @@ const ticks = (t) => { const c = t.board && t.board.cells.filter((x) => x.kind !
   return c && c.length > 1 ? '<span class="ticks" aria-hidden="true">' + c.map((x) => '<i class="k-' + x.kind + '"></i>').join('') + '</span>' : '<span style="display:block;height:4px"></span>'; };
 
 // ---------- screens ----------
+const mineOnly = () => data.tasks.filter((t) => t.mine);
 function todayView() {
   const n = now(), key = ymd(n);
   const at = (t) => !t.sprint && (t.doneToday || t.repeat) ? t.time : t.due ? t.due.slice(11) : t.deadline ? t.deadline.slice(11) : '';
-  const list = data.tasks.filter((t) => (t.doneToday && !gone(t.status)) || (!t.closed && ((t.due && t.due.slice(0, 10) <= key) || (t.deadline && t.deadline.slice(0, 10) <= key))))
+  const list = mineOnly().filter((t) => (t.doneToday && !gone(t.status)) || (!t.closed && ((t.due && t.due.slice(0, 10) <= key) || (t.deadline && t.deadline.slice(0, 10) <= key))))
     .sort((a, b) => (at(a) || '99').localeCompare(at(b) || '99') || a.id - b.id);
   const open = list.filter((t) => !t.doneToday).length;
   const mon = plus(dayStart(n), -((n.getDay() + 6) % 7));
-  const next = data.tasks.filter((t) => !t.closed && t.deadline && read(t.deadline) > n).sort((a, b) => a.deadline.localeCompare(b.deadline))[0];
+  const next = mineOnly().filter((t) => !t.closed && t.deadline && read(t.deadline) > n).sort((a, b) => a.deadline.localeCompare(b.deadline))[0];
   const tom = plus(dayStart(n), 1), tkey = ymd(tom);
-  const later = data.tasks.filter((t) => !t.closed && (t.repeat ? falls(t.repeat, tom) && t.due.slice(0, 10) <= tkey && (!t.deadline || t.deadline >= tkey + 'T' + t.time) : t.due && t.due.slice(0, 10) === tkey))
+  const later = mineOnly().filter((t) => !t.closed && (t.repeat ? falls(t.repeat, tom) && t.due.slice(0, 10) <= tkey && (!t.deadline || t.deadline >= tkey + 'T' + t.time) : t.due && t.due.slice(0, 10) === tkey))
     .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
-  const going = data.tasks.filter((t) => t.sprint && !t.closed && !list.includes(t) && (FILL[t.status] || (t.begins && t.begins <= key))).sort((a, b) => (a.deadline || '9').localeCompare(b.deadline || '9'));
+  const going = mineOnly().filter((t) => t.sprint && !t.closed && !list.includes(t) && (FILL[t.status] || (t.begins && t.begins <= key))).sort((a, b) => (a.deadline || '9').localeCompare(b.deadline || '9'));
   const when = (t) => { if (t.sprint) return t.deadline ? day(read(t.deadline)) : ''; const v = t.doneToday ? t.time : (t.due || t.deadline).slice(11); if (!v) return '';
     const src = t.due || t.deadline, old = !t.doneToday && src.slice(0, 10) < key;
     return old ? day(read(src)) : clock(...v.split(':').map(Number)); };
-  return '<h1 class="big">Today</h1><p class="sub" style="padding:2px 4px 0">' + D[n.getDay()] + ' ' + n.getDate() + ' ' + M[n.getMonth()] +
+  return '<div class="titles"><h1 class="big">Today</h1><button class="face" data-act="team" aria-label="Your profile and team">' + initials(me().name) + '</button></div><p class="sub" style="padding:2px 4px 0">' + D[n.getDay()] + ' ' + n.getDate() + ' ' + M[n.getMonth()] +
     (list.length ? ', ' + (open ? open + ' to do' : 'all done') : '') + '</p>' +
     '<div class="week">' + [0, 1, 2, 3, 4, 5, 6].map((i) => { const d = plus(mon, i); return '<div class="' + (ymd(d) === key ? 'now' : '') + '">' + D[d.getDay()] + '<b>' + d.getDate() + '</b></div>'; }).join('') + '</div>' +
     (list.length ? '<div class="card tasks">' + list.map((t) => { const late = isLate(t);
@@ -314,16 +334,56 @@ function sprintView() {
   const list = all.filter((t) => !who || t.assignee === who).sort((a, b) => (a.deadline || '9').localeCompare(b.deadline || '9') || a.id - b.id);
   const live = list.filter((t) => !gone(t.status)), done = live.filter((t) => won(t.status)).length;
   return '<h1 class="big">Sprint ' + sp.slice(-1) + '</h1><p class="sub" style="padding:2px 4px 12px">' + monthOf(sp) + (live.length ? ', ' + done + ' of ' + live.length + ' done' : '') + '</p>' +
-    '<div class="card" style="padding:4px 10px 10px">' + monthRow(sp, 'sprintMonth') + '<div style="margin-top:-10px">' + seg('sprint', 'sprintPick', ['Sprint 1', 'Sprint 2', 'Sprint 3'], +sp.slice(-1) - 1) + '</div>' +
+    '<div class="card" style="padding:4px 10px 10px">' + monthRow(sp, 'sprintMonth') + sprintSeg('sprint', 'sprintPick', sp) +
     (live.length ? '<div class="meter" style="margin:14px 6px 6px" role="img" aria-label="' + done + ' of ' + live.length + ' done"><i data-k="meter" style="--v:' + Math.round(live.reduce((n, t) => n + FILL[t.status], 0) / live.length) + '"></i></div>' : '') + '</div>' +
     (people.length > 1 ? '<div class="chips"><button class="chip ' + (who ? '' : 'sel') + '" data-act="who" data-v="">Everyone</button>' + people.map((p) => '<button class="chip ' + (who === p ? 'sel' : '') + '" data-act="who" data-v="' + esc(p) + '">' + esc(p) + '</button>').join('') + '</div>' : '') +
     every().map(([k, name]) => { const x = list.filter((t) => t.status === k); return !x.length ? '' : '<h2 class="h2 s-' + k + '"><span class="tint">' + name + (k === 'progress' && list.some((t) => t.status === 'doing') ? ', development' : '') + '</span> <span class="lead">' + x.length + '</span></h2><div class="card tasks">' +
       x.map((t) => '<div class="row' + (popped === t.id ? ' pop' : '') + '"><button class="check" data-act="status" data-id="' + t.id + '" aria-label="Status: ' + name + '. Change">' + ring(k, 'r' + t.id) + '</button><button class="grow" data-act="open" data-id="' + t.id + '">' + named(t) + '<span class="note ' + (!t.closed && isLate(t) ? 'red' : '') + '">' + (t.deadline ? (t.begins ? short(read(t.begins)) + ' to ' : 'Ends ') + (t.begins ? short(read(t.deadline)) : day(read(t.deadline))) : t.begins ? 'Starts ' + day(read(t.begins)) : 'No dates') + '</span></button>' + face(t.assignee) + '</div>').join('') + '</div>'; }).join('') +
-    (list.length ? '' : '<div class="card empty" style="margin-top:22px"><h2>No tasks in this sprint</h2><p class="sub">Tap + to add the first one.</p></div>') + bar();
+    (list.length ? '' : '<div class="card empty" style="margin-top:22px"><h2>No tasks in this sprint</h2><p class="sub">Tap + to add the first one.</p>' + (countOf(sp) > data.normal && +sp.slice(-1) === countOf(sp) ? '<button class="link" data-act="removeSprint" style="min-height:44px;margin-top:10px">Remove Sprint ' + sp.slice(-1) + '</button>' : '') + '</div>') + bar();
 }
 function statusSheet(id) {
   const now = id ? task(id).status : form.status, flow = data.flows[id ? task(id).kind : form.kind];
   openSheet('<h2>Status</h2><div class="card">' + flow.map(([k, name]) => '<button class="row slim" data-act="setStatus" data-id="' + (id || '') + '" data-v="' + k + '" aria-pressed="' + (k === now) + '">' + ring(k, 'x') + '<span class="grow">' + name + '</span><span class="link" style="width:18px;height:18px">' + (k === now ? I.chosen : '') + '</span></button>').join('') + '</div>');
+}
+async function teamSheet() {
+  const boss = me().role === 'owner';
+  openSheet('<h2>Team</h2><div class="card">' + data.members.map((m) => '<div class="row slim">' + face(m.name) + '<span class="grow">' + esc(m.name) + '<span class="note">' + (m.role === 'owner' ? 'Owner' : 'Member') + (m.id === me().id ? ', you' : '') + '</span></span>' +
+    (boss && m.id !== me().id ? '<button class="red" data-act="removePerson" data-id="' + m.id + '" style="min-height:44px;padding:0 4px">Remove</button>' : '') + '</div>').join('') + '</div>' +
+    (boss ? '<button class="main wide" data-act="invite" style="margin-top:10px">Invite a teammate</button>' : '') +
+    (signed ? '' : '<button class="wide link" data-act="logout">Sign out</button>'));
+}
+async function invite(fresh) {
+  try {
+    const { link } = await call('invite', { new: !!fresh });
+    openSheet('<h2>Invite link</h2><p class="sub" style="text-align:center;padding:0 16px 12px">Send this only to your team. Anyone who opens it can see and edit your sprint tasks.</p><div class="card pad" style="font-size:15px;line-height:20px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all" id="link-text">' + esc(link) + '</div>' +
+      '<button class="main wide" data-act="shareInvite" style="margin-top:10px">' + (navigator.share ? 'Share link' : 'Copy link') + '</button><button class="wide link" data-act="newInvite">Make a new link and stop this one</button>');
+  } catch (e) { toast(e.message); }
+}
+let waiting = null;
+function welcome(login) {
+  clearInterval(waiting); view = 'welcome';
+  const installed = navigator.standalone || matchMedia('(display-mode: standalone)').matches, apple = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const row = (n, text) => '<div class="row slim"><b class="tint s-progress" style="width:18px">' + n + '</b><span class="grow">' + text + '</span></div>';
+  root.innerHTML = '<div class="welcome"><img src="/icon.png" alt=""><h1 class="big">Sprint Tasks</h1>' + (login
+    ? '<p class="sub">Telegram will ask you to confirm. Check that it shows this number:</p><p class="num">' + login.number + '</p><a class="main" href="' + esc(login.link) + '" target="_blank" rel="noopener">Open Telegram</a><p class="sub">Tap <b>Start</b>, then <b>Yes, sign me in</b>, and come back here.</p><button class="wide link" data-act="signin">Start again</button>'
+    : !installed && matchMedia('(pointer:coarse)').matches && !skipInstall
+      ? '<p class="sub">Add the app to your home screen first, then sign in there.</p><div class="card steps">' + (apple ? row(1, 'Tap the Share button in Safari') + row(2, 'Choose Add to Home Screen') : row(1, 'Open the browser menu') + row(2, 'Choose Install app or Add to Home screen')) + row(3, 'Open Sprint Tasks from its new icon') + '</div><button class="wide link" data-act="browser">Continue in the browser</button>'
+      : '<p class="sub">Your team\'s sprints, deadlines and reminders in one place.</p><button class="main" data-act="signin" style="margin-top:14px">Sign in with Telegram</button>') + '</div>';
+}
+let skipInstall = false;
+async function signIn() {
+  let login;
+  try { login = await call('/login/start', {}); } catch (e) { return toast(e.message); }
+  welcome(login);
+  let asking = false;
+  const ask = async () => {
+    if (asking || document.hidden) return;
+    asking = true;
+    try { if ((await call('/login/check', { key: login.key })).ready) { clearInterval(waiting); shown = null; view = 'today'; await refresh(true); } }
+    catch (e) { if (/expired/.test(e.message)) { clearInterval(waiting); welcome(); toast(e.message); } }
+    asking = false;
+  };
+  waiting = setInterval(ask, 2000);
 }
 function swapSheet(id) {
   const t = task(id), others = data.tasks.filter((x) => x.sprint && x.id !== id && !x.closed).sort((a, b) => (b.sprint === t.sprint) - (a.sprint === t.sprint) || b.id - a.id);
@@ -331,7 +391,7 @@ function swapSheet(id) {
     '<button class="quiet" data-act="swap" data-id="' + id + '" data-v="" style="display:block;width:100%;height:54px;border-radius:28px;font-weight:600;margin-top:10px">' + (others.length ? 'Not listed' : 'Continue without a task') + '</button>');
 }
 function openSheet(html) { const b = document.getElementById('sheet'); toastBox.style.display = 'none'; b.innerHTML = html; b.inert = false; b.scrollTop = 0; document.body.classList.add('sheet'); if (has('6.1')) tg.BackButton.show(); }
-function closeSheet() { document.body.classList.remove('sheet'); document.getElementById('sheet').inert = true; buttons(); }
+function closeSheet() { if (!document.body.classList.contains('sheet')) return; document.body.classList.remove('sheet'); document.getElementById('sheet').inert = true; buttons(); }
 function taskView() {
   const t = task(openId), b = t.board;
   const r = (k, v) => '<div class="row slim"><span class="grow">' + k + '</span><span class="val" style="font-size:17px">' + v + '</span></div>';
@@ -348,12 +408,12 @@ function taskView() {
   return '<div class="top"><button class="round glass" data-act="back" aria-label="Back">' + I.back + '</button><span></span>' + (t.closed && !t.sprint ? '' : '<button class="pillbtn glass" data-act="edit">Edit</button>') + '</div>' +
     '<h1 class="big" style="font-size:30px;line-height:36px;padding-top:8px">' + named(t) + '</h1>' + (t.description ? '<p style="padding:4px 4px 0;color:var(--sub);white-space:pre-wrap;overflow-wrap:anywhere">' + esc(t.description) + '</p>' : '') + grid +
     (t.sprint ? '<div class="card" style="margin-top:18px"><button class="row" data-act="status" data-id="' + t.id + '">' + ring(t.status, 'r' + t.id) + '<span class="grow s-' + t.status + '"><b class="tint" style="font-weight:600">' + label(t.status) + '</b><span class="note">Tap to change the status</span></span>' + I.go + '</button></div>' : '') +
-    '<div class="card" style="margin-top:16px">' + (t.sprint ? r('Responsible', t.assignee ? esc(t.assignee) : 'No one yet') + r('Sprint', sprintText(t.sprint)) + (t.begins ? r('Start date', short(read(t.begins))) : '') : '') + r(t.sprint ? 'End date' : 'Deadline', t.deadline ? day(read(t.deadline)) + ', ' + time(read(t.deadline)) : 'None') + (t.repeat ? r('Repeat', ruleText(t.repeat) + ', ' + clock(...t.time.split(':').map(Number))) : '') + (t.sprint && t.kind === 'ui' ? r('Translation', TR.find((x) => x[0] === t.translation)[1]) : '') + r('Next reminder', remind) + '</div>' +
+    '<div class="card" style="margin-top:16px">' + (t.sprint ? r('Responsible', t.assignee ? esc(t.assignee) : 'No one yet') + r('Sprint', sprintText(t.sprint)) + (t.begins ? r('Start date', short(read(t.begins))) : '') : '') + r(t.sprint ? 'End date' : 'Deadline', t.deadline ? day(read(t.deadline)) + ', ' + time(read(t.deadline)) : 'None') + (t.repeat ? r('Repeat', ruleText(t.repeat) + ', ' + clock(...t.time.split(':').map(Number))) : '') + (t.sprint && t.kind === 'ui' ? r('Translation', TR.find((x) => x[0] === t.translation)[1]) : '') + r(t.sprint && t.assigneeId && !t.mine ? 'Next reminder to them' : 'Next reminder', remind) + '</div>' +
     (t.status === 'changed' && t.swap && task(t.swap) ? '<div class="card" style="margin-top:16px"><button class="row" data-act="open" data-id="' + t.swap + '"><span class="grow"><span class="note">Changed with</span>' + named(task(t.swap)) + '</span>' + I.go + '</button></div>' : '') +
     (t.link || t.files.length ? '<div class="card" style="margin-top:16px">' + (t.link ? '<button class="row slim link" data-act="link"><span class="grow">Open UI link<span class="note" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(t.link.replace(/^https?:\/\/(www\.)?/, '')) + '</span></span></button>' : '') +
       t.files.map((f) => '<button class="row slim" data-act="file" data-id="' + f.id + '"><span class="grow">' + esc(f.name) + '<span class="note">' + size(f.size) + ', tap to get it in your chat</span></span></button>').join('') + '</div>' : '') +
     '<div class="card" style="margin-top:16px">' + (t.closed ? '' : '<button class="row slim link" data-act="snooze">Remind in 1 hour</button>' + (t.repeat ? '<button class="row slim link" data-act="finish">Finish completely</button>' : '')) +
-    (t.closed && !t.sprint ? '<div class="row slim sub">This task is finished.</div>' : '<button class="row slim red" data-act="delete">Delete task</button>') + '</div>' +
+    (t.closed && !t.sprint ? '<div class="row slim sub">This task is finished.</div>' : t.canDelete ? '<button class="row slim red" data-act="delete">Delete task</button>' : '') + '</div>' +
     dock(t);
 }
 function dock(t) {
@@ -389,14 +449,15 @@ function formView() {
   const f = form, weekly = /^[0-6]$/.test(f.rule), dl = f.deadline && read(f.deadline);
   const [h, m] = f.time.split(':').map(Number);
   const opt = (v, name, extra = '', on = f.rule === v) => '<div class="row slim"><button class="grow" style="min-height:44px" data-act="rule" data-v="' + v + '" aria-pressed="' + on + '">' + name + '</button>' + extra + '<span class="link" style="width:18px;height:18px">' + (on ? I.chosen : '') + '</span></div>';
-  const mine = me(), people = [...new Set([mine, ...data.people, f.assignee].filter(Boolean))], sprint = f.kind !== 'other', ui = f.kind === 'ui';
+  const team = [...data.members].sort((a, b) => (b.id === me().id) - (a.id === me().id)), names = new Set(team.map((m) => m.name)),
+    people = [...team, ...[...new Set([...data.people, f.assigneeId ? '' : f.assignee])].filter((n) => n && !names.has(n)).map((name) => ({ id: 0, name }))], sprint = f.kind !== 'other', ui = f.kind === 'ui';
   const recent = data.recent.filter((x) => x !== f.title).slice(0, 4);
   return '<div class="top"><button class="round glass" data-act="back" aria-label="Cancel">' + I.close + '</button><h1>' + (f.id ? 'Edit task' : 'New task') + '</h1><button class="pillbtn main" data-act="save">Save</button></div>' +
     (f.id ? '' : '<div style="margin:-6px 0 14px">' + seg('kind', 'kind', ['UI design', 'Development', 'Routine'], ['ui', 'dev', 'other'].indexOf(f.kind)) + '</div>') +
-    (sprint ? '<div class="card" style="padding:4px 10px 10px;margin-bottom:14px">' + monthRow(f.sprint, 'formMonth') + '<div style="margin-top:-10px">' + seg('fsprint', 'formSprint', ['Sprint 1', 'Sprint 2', 'Sprint 3'], +f.sprint.slice(-1) - 1) + '</div></div>' : '') +
+    (sprint ? '<div class="card" style="padding:4px 10px 10px;margin-bottom:14px">' + monthRow(f.sprint, 'formMonth') + sprintSeg('fsprint', 'formSprint', f.sprint) + '</div>' : '') +
     '<div class="card" style="margin-top:8px"><div class="namebox">' + (sprint ? '<span>' + esc(data.team) + '</span>' : '') + '<input class="field" id="title" aria-label="Task name" placeholder="Task name" maxlength="280" autocomplete="off" value="' + esc(f.title) + '"' + (sprint ? '' : ' style="padding-left:18px"') + '></div><textarea class="field" id="description" aria-label="' + (sprint ? 'Requirement' : 'Description') + '" placeholder="' + (sprint ? 'Requirement' : 'Description') + '" maxlength="1500" rows="2">' + esc(f.description) + '</textarea>' + (sprint ? '<input class="field" id="link" aria-label="UI link" placeholder="UI link, e.g. Figma" type="url" inputmode="url" autocapitalize="off" autocomplete="off" maxlength="1000" style="font-weight:400;border-top:1px solid var(--line)" value="' + esc(f.link) + '">' : '') + '</div>' +
     (sprint || f.id || !recent.length ? '' : '<div class="chips">' + recent.map((x) => '<button class="chip" data-act="use" data-v="' + esc(x) + '">' + esc(x) + '</button>').join('') + '</div>') +
-    (sprint ? '<div class="card" style="margin-top:14px"><div class="row slim"><span class="grow">Responsible</span></div><div class="wrap">' + people.map((p) => '<button class="chip ' + (p === f.assignee ? 'sel' : '') + '" data-act="person" data-v="' + esc(p) + '" aria-pressed="' + (p === f.assignee) + '">' + esc(p) + '</button>').join('') + '<button class="chip link" data-act="addPerson">Add person</button></div></div>' +
+    (sprint ? '<div class="card" style="margin-top:14px"><div class="row slim"><span class="grow">Responsible</span></div><div class="wrap">' + people.map((p) => { const on = p.id ? p.id === f.assigneeId : !f.assigneeId && p.name === f.assignee; return '<button class="chip ' + (on ? 'sel' : '') + '" data-act="person" data-id="' + p.id + '" data-v="' + esc(p.name) + '" aria-pressed="' + on + '">' + esc(p.name) + '</button>'; }).join('') + '<button class="chip link" data-act="addPerson">Add a name</button></div></div>' +
       '<div class="card" style="margin-top:14px"><button class="row slim" data-act="formStatus"><span class="grow">Status</span>' + ring(f.status, 'fs') + '<span class="s-' + f.status + '"><span class="tint">' + label(f.status) + '</span></span></button></div>' : '') +
     '<div class="card" style="margin-top:14px">' + (sprint ? dateRow('begins', 'Start date', f.begins && short(read(f.begins))) : '') + '<div class="row slim"><button class="grow" style="min-height:44px" data-act="deadline">' + (sprint ? 'End date' : 'Deadline') + '</button><button class="pill" data-act="deadline">' + (dl ? short(dl) + ', ' + time(dl) : 'None') + '</button>' + (dl ? '<button data-act="nodeadline" aria-label="Remove deadline" style="width:36px;height:44px;display:grid;place-items:center;color:var(--sub)">' + svg('<path d="M6 6l12 12M18 6L6 18"/>', 18, 24, 2.6) + '</button>' : '') + '</div></div>' +
     (ui ? '<div class="card" style="margin-top:14px;padding:10px 10px 10px"><div style="padding:4px 8px 0">Translation</div><div style="margin-top:-4px">' + seg('tr', 'translation', TR.map((x) => x[1]), TR.findIndex((x) => x[0] === f.translation)) + '</div></div>' : '') +
@@ -480,7 +541,7 @@ function goBack() {
 function openForm(t) {
   const kind = t ? t.kind || 'other' : back === 'all' && filter === 2 ? 'other' : lastKind;
   const n = now(), weekly = t && /^[0-6]$/.test(t.repeat || '');
-  form = { id: t ? t.id : null, kind, sprint: t && t.sprint || data.sprint, status: t && t.status || (kind === 'other' ? 'notyet' : data.flows[kind][0][0]), link: t ? t.link : '', begins: t ? t.begins : null, translation: t ? t.translation : '', files: t ? [...t.files] : [], assignee: t ? t.assignee : '', title: t ? bare(t) : '', description: t ? t.description : '', deadline: t ? t.deadline : null,
+  form = { id: t ? t.id : null, kind, sprint: t && t.sprint || data.sprint, status: t && t.status || (kind === 'other' ? 'notyet' : data.flows[kind][0][0]), link: t ? t.link : '', begins: t ? t.begins : null, translation: t ? t.translation : '', files: t ? [...t.files] : [], assignee: t ? t.assignee : me().name, assigneeId: t ? t.assigneeId : me().id, title: t ? bare(t) : '', description: t ? t.description : '', deadline: t ? t.deadline : null,
     rule: !t ? (kind !== 'other' ? 'before' : 'weekdays') : t.sprint ? t.rule || 'before' : t.repeat || (t.rule === 'before' && t.deadline ? 'before' : t.due ? 'once' : 'none'), time: (t && t.time) || '09:30',
     weekday: weekly ? +t.repeat : (n.getDay() + 6) % 7, once: t && !t.repeat && t.due ? t.due : ymd(plus(n, 1)) + 'T09:30' };
   go('form');
@@ -506,12 +567,25 @@ const acts = {
   file: async (e) => { if (busy) return; busy = true; try { await call('files/' + e.id + '/send', {}); toast('Sent to your chat with the bot'); } catch (x) { toast(x.message); } finally { busy = false; } },
   addFile: () => document.getElementById('file').click(), dropFile: (e) => { form.files = form.files.filter((f) => f.id !== +e.id); draw(); },
   begins: () => openPick('begins'), nobegins: () => { form.begins = null; draw(); }, translation: (e) => { form.translation = TR[+e.v][0]; draw(); },
+  team: teamSheet, invite: () => invite(), signin: signIn, browser: () => { skipInstall = true; welcome(); },
+  newInvite: () => ask('Stop the old link and make a new one?', () => invite(true)),
+  shareInvite: async () => { const url = document.getElementById('link-text').textContent;
+    try { if (navigator.share) await navigator.share({ title: 'Sprint Tasks', text: 'Join our team on Sprint Tasks', url }); else { await navigator.clipboard.writeText(url); toast('Link copied'); } }
+    catch (e) { if (e.name !== 'AbortError') toast('Press and hold the link to copy it.'); } },
+  removePerson: (e) => { const m = data.members.find((x) => x.id === +e.id); ask('Remove ' + m.name + ' from the team? Their sprint tasks stay.', async () => { closeSheet(); if (await send('members/' + e.id + '/remove', null, m.name + ' removed')) draw(); }); },
+  logout: async () => { try { await call('logout', {}); } catch (e) { return toast(e.message); } data = null; closeSheet(); welcome(); },
+  addSprint: async () => {
+    const inForm = view === 'form', month = (inForm ? form.sprint : data.sprint).slice(0, 7), n = countOf(month) + 1;
+    if (!await send('sprints', { month, count: n }, 'Sprint ' + n + ' added')) return;
+    if (inForm) { form.sprint = month + '-' + n; draw(); } else setSprint(month + '-' + n);
+  },
+  removeSprint: async () => { const month = data.sprint.slice(0, 7), n = countOf(month); if (await send('sprints', { month, count: n - 1 }, 'Sprint ' + n + ' removed')) draw(); },
   sprintPick: (e) => setSprint(data.sprint.slice(0, 8) + (+e.v + 1)), sprintMonth: (e) => setSprint(moveMonth(data.sprint, +e.v)), who: (e) => { who = e.v; draw(); },
   kind: (e) => { const k = ['ui', 'dev', 'other'][+e.v]; if (k === form.kind) return; if ((k === 'other') !== (form.kind === 'other')) form.rule = k === 'other' ? 'weekdays' : 'before'; form.kind = lastKind = k; if (k !== 'other') form.status = data.flows[k][0][0]; draw(); },
   formSprint: (e) => { form.sprint = form.sprint.slice(0, 8) + (+e.v + 1); draw(); }, formMonth: (e) => { form.sprint = moveMonth(form.sprint, +e.v); draw(); },
-  person: (e) => { form.assignee = form.assignee === e.v ? '' : e.v; draw(); },
-  addPerson: () => { openSheet('<h2>Add person</h2><div class="card"><input class="field" id="person" aria-label="Name" placeholder="Name" maxlength="60" autocomplete="off"></div><button class="main" data-act="savePerson" style="display:block;width:100%;height:54px;border-radius:28px;font-weight:600;margin-top:10px">Add</button>'); document.getElementById('person').focus({ preventScroll: true }); },
-  savePerson: () => { const n = document.getElementById('person').value.trim().replace(/\s+/g, ' '); if (n) form.assignee = n; closeSheet(); draw(); },
+  person: (e) => { const id = +e.id || null, on = id ? form.assigneeId === id : !form.assigneeId && form.assignee === e.v; form.assignee = on ? '' : e.v; form.assigneeId = on ? null : id; draw(); },
+  addPerson: () => { openSheet('<h2>Add a name</h2><p class="sub" style="text-align:center;padding:0 16px 12px">Someone added by name only won\'t get reminders. To add a teammate with reminders, invite them from your profile on the Today screen.</p><div class="card"><input class="field" id="person" aria-label="Name" placeholder="Name" maxlength="60" autocomplete="off"></div><button class="main" data-act="savePerson" style="display:block;width:100%;height:54px;border-radius:28px;font-weight:600;margin-top:10px">Add</button>'); document.getElementById('person').focus({ preventScroll: true }); },
+  savePerson: () => { const n = document.getElementById('person').value.trim().replace(/\s+/g, ' '); if (n) { const m = data.members.find((x) => x.name.toLowerCase() === n.toLowerCase()); form.assignee = m ? m.name : n; form.assigneeId = m ? m.id : null; } closeSheet(); draw(); },
   undo: async (e) => { toastBox.style.display = 'none'; if (await send('tasks/' + e.id + '/undo', null, 'Marked as not done')) draw(); },
   snooze: async () => { if (await send('tasks/' + openId + '/snooze', null, "I'll remind you in 1 hour")) draw(); },
   finish: () => ask('Finish this task and stop its reminders?', async () => { const id = openId; if (await send('tasks/' + id + '/close', null, 'Task finished', id)) go(back); }),
@@ -561,12 +635,13 @@ function theme() {
   const c = dark ? '#000000' : '#F2F2F7';
   if (has('6.9')) tg.setHeaderColor(c);
   if (has('6.1')) tg.setBackgroundColor(c);
+  document.querySelector('meta[name=theme-color]').content = c;
 }
 async function refresh(first) {
-  if (busy || document.body.classList.contains('sheet')) return;
+  if (busy || document.body.classList.contains('sheet') || (!first && view === 'welcome')) return;
   try { await api('state'); if (first || view === 'today' || view === 'sprint' || view === 'all' || view === 'task') draw(first); }
   catch (e) {
-    if (!first) return;
+    if (!first || view === 'welcome') return;
     root.innerHTML = '<div class="empty" style="padding-top:30vh"><h2>Tasks didn\'t load</h2><p class="sub" style="margin-bottom:18px">' + esc(e.message) + '</p><button class="pillbtn main" id="again">Try again</button></div>';
     document.getElementById('again').onclick = () => refresh(true);
   }
@@ -577,6 +652,8 @@ if (tg) {
   if (has('7.7')) tg.disableVerticalSwipes();
 }
 theme();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme);
+if (!signed && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 const wanted = +new URLSearchParams(location.search).get('task');
 refresh(true).then(() => { if (data && wanted && task(wanted)) { openId = wanted; go('task'); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && data) refresh(); });
