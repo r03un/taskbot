@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="$aveMate">
+<meta name="theme-color" content="#F2F2F7">
+<title>$aveMate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=optional">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; background: #F2F2F7; overflow: hidden; overscroll-behavior: none; }
+  #app {
+    position: fixed; inset: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .in-telegram #app { padding-bottom: var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)); }
+  .stage { position: relative; width: 100%; height: 100%; overflow: hidden; }
+  .stage > * { height: 100%; }
+  /* iOS-style push and pop between screens */
+  .stage.push { transform: translateX(28%); opacity: .4; }
+  .stage.pop { transform: translateX(-18%); opacity: .4; }
+  .stage.push.go, .stage.pop.go { transform: none; opacity: 1; transition: transform .38s cubic-bezier(.2,.9,.25,1), opacity .3s ease; }
+  @media (prefers-reduced-motion: reduce) { .stage.push, .stage.pop { transform: none; opacity: 1; } }
+</style>
+<style id="screen-css"></style>
+</head>
+<body>
+<div id="app"><div id="stage" class="stage"></div></div>
+<script src="preact.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
