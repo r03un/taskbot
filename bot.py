@@ -17,13 +17,13 @@ import sqlite3
 import time
 from datetime import date, datetime, timedelta
 from pathlib import Path
-from urllib.parse import parse_qsl
+from urllib.parse import parse_qsl, unquote
 from zoneinfo import ZoneInfo
 
 from aiohttp import ClientConnectorDNSError, ClientError, ClientSession, ClientSSLError, ClientTimeout, web
 from telegram import (InlineKeyboardButton as Btn, InlineKeyboardMarkup, MenuButtonDefault,
                       MenuButtonWebApp, Update, WebAppInfo)
-from telegram.error import BadRequest
+from telegram.error import BadRequest, TelegramError
 from telegram.ext import (Application, CallbackQueryHandler, CommandHandler,
                           MessageHandler, filters)
 
@@ -33,6 +33,21 @@ TZ = ZoneInfo("Asia/Phnom_Penh")
 PUBLIC_URL = (os.environ.get("PUBLIC_URL")
               or ("https://" + os.environ["RAILWAY_PUBLIC_DOMAIN"]
                   if os.environ.get("RAILWAY_PUBLIC_DOMAIN") else "")).rstrip("/")
+TEAM = "[Product Team]"      # put in front of every sprint task
+FLOWS = {                   # the statuses of each kind of sprint task, in order
+    "ui": {"notyet": "Not yet", "doing": "In progress", "review": "Review", "feedback": "Feedback",
+           "done": "Done", "changed": "Changed with other task", "ended": "Terminated"},
+    "dev": {"todo": "To do", "progress": "In progress", "testdev": "Testing development",
+            "faildev": "Failed testing development", "donedev": "Done testing development",
+            "testuat": "Mobile testing UAT", "failuat": "Failed testing UAT",
+            "doneuat": "Done testing UAT", "prod": "Done production"}}
+STATUS = {**FLOWS["ui"], **FLOWS["dev"]}
+NEXT = {"notyet": "doing", "doing": "review", "review": "done", "feedback": "review",
+        "todo": "progress", "progress": "testdev", "testdev": "donedev", "faildev": "testdev",
+        "donedev": "testuat", "testuat": "doneuat", "failuat": "testuat", "doneuat": "prod"}
+CLOSED = ("done", "changed", "ended", "prod")   # these stop the reminders
+TRANSLATION = {"": "Not needed", "todo": "To do", "done": "Done"}
+MAX_FILE = 20 * 1024 * 1024
 ONLINE = bool(os.environ.get("RAILWAY_ENVIRONMENT_NAME") or os.environ.get("RAILWAY_PROJECT_ID"))
 SUMMARY_TIME = (8, 30)   # morning summary, 24-hour clock
 DEFAULT_TIME = (9, 30)    # used when you give a date but no time
@@ -175,11 +190,16 @@ class Store:
                 due INTEGER, remind_at INTEGER, repeat TEXT,
                 hour INTEGER, minute INTEGER, done_at INTEGER);
             CREATE TABLE IF NOT EXISTS setting(key TEXT PRIMARY KEY, value TEXT);
-            CREATE TABLE IF NOT EXISTS history(task_id INTEGER, day TEXT, PRIMARY KEY(task_id, day));""")
+            CREATE TABLE IF NOT EXISTS history(task_id INTEGER, day TEXT, PRIMARY KEY(task_id, day));
+            CREATE TABLE IF NOT EXISTS file(id INTEGER PRIMARY KEY AUTOINCREMENT, task_id INTEGER,
+                name TEXT, size INTEGER, telegram_id TEXT);""")
         # Upgrade a database made by an older version (existing tasks are kept)
         have = {r["name"] for r in self.db.execute("PRAGMA table_info(task)")}
         for col, kind in [("description", "TEXT"), ("deadline", "INTEGER"),
-                          ("deadline_sent", "INTEGER"), ("start", "TEXT")]:
+                          ("deadline_sent", "INTEGER"), ("start", "TEXT"), ("sprint", "TEXT"), ("status", "TEXT"),
+                          ("prev_status", "TEXT"), ("assignee", "TEXT"), ("rule", "TEXT"),
+                          ("kind", "TEXT"), ("link", "TEXT"), ("begins", "TEXT"), ("translation", "TEXT"),
+                          ("swap_id", "INTEGER")]:
             if col not in have:
                 self.run(f"ALTER TABLE task ADD COLUMN {col} {kind}")
         for r in self.run("SELECT id, due FROM task WHERE repeat IS NOT NULL AND start IS NULL").fetchall():
@@ -232,12 +252,29 @@ class Store:
     def set_deadline(self, t, deadline):
         self.run("UPDATE task SET deadline=?, deadline_sent=NULL WHERE id=?",
                  stamp(deadline), t["id"])
-        t = self.task(t["id"])
+        t = self.any(t["id"])
+        if t["rule"] in ("before", "sameday"):
+            shift = timedelta(days=t["rule"] == "sameday")
+            due = day_before(deadline + shift, t["hour"], t["minute"]) if deadline else None
+            self.run("UPDATE task SET due=?, remind_at=? WHERE id=?", stamp(due), stamp(due), t["id"])
         if t["repeat"]:          # reminders may start or stop because of the new deadline
             nxt = upcoming(t, now())
             self.run("UPDATE task SET remind_at=? WHERE id=?", stamp(nxt), t["id"])
 
+    def any(self, tid):
+        """A task whether it is open or finished."""
+        return self.run("SELECT * FROM task WHERE id=?", tid).fetchone()
+
+    def set_status(self, t, status):
+        done = stamp(now()) if status in CLOSED else None
+        if status == t["status"]:
+            return
+        self.run("UPDATE task SET status=?, prev_status=?, done_at=? WHERE id=?",
+                 status, t["status"], done, t["id"])
+
     def close(self, t):
+        if t["sprint"]:
+            return self.set_status(t, "prod" if t["kind"] == "dev" else "done")
         self.run("UPDATE task SET done_at=? WHERE id=?", stamp(now()), t["id"])
 
     def complete(self, t):
@@ -260,7 +297,9 @@ class Store:
         t = self.run("SELECT * FROM task WHERE id=?", tid).fetchone()
         if not t:
             return
-        if t["done_at"]:
+        if t["done_at"] and t["sprint"]:
+            self.set_status(t, t["prev_status"] or next(iter(FLOWS[t["kind"]])))
+        elif t["done_at"]:
             self.run("UPDATE task SET done_at=NULL WHERE id=?", tid)
             if t["repeat"]:
                 self.run("DELETE FROM history WHERE task_id=? AND day=?", tid, day_of(t["due"]))
@@ -275,6 +314,29 @@ class Store:
     def delete(self, tid):
         self.run("DELETE FROM task WHERE id=?", tid)
         self.run("DELETE FROM history WHERE task_id=?", tid)
+        self.run("DELETE FROM file WHERE task_id=?", tid)
+
+    def files(self, tid):
+        return self.run("SELECT * FROM file WHERE task_id=? ORDER BY id", tid).fetchall()
+
+    def add_file(self, name, size, telegram_id, tid=None):
+        return self.run("INSERT INTO file(task_id,name,size,telegram_id) VALUES(?,?,?,?)",
+                        tid, shorten(name or "File", 120), size or 0, telegram_id).lastrowid
+
+
+def day_before(deadline, hour, minute):
+    """Reminder the day before a deadline, or None when that moment is already gone."""
+    due = at_time(deadline - timedelta(days=1), (hour or 0, minute or 0))
+    return due if due > now() else None
+
+
+def sprint_name(sprint):
+    year, month, number = sprint.split("-")
+    return f"Sprint {number}, {date(int(year), int(month), 1).strftime('%B %Y')}"
+
+
+def default_sprint():
+    return (now() + timedelta(days=7)).strftime("%Y-%m-1")
 
 
 def day_of(ts):
@@ -346,6 +408,14 @@ def card(t, icon="📝"):
     out = [f"{icon} {t['title']}"]
     if t["description"]:
         out.append(f"💬 {t['description']}")
+    if t["sprint"]:
+        out.append(f"🏃 {sprint_name(t['sprint'])}\n📍 {STATUS[t['status']]}")
+        if t["assignee"]:
+            out.append(f"👤 {t['assignee']}")
+        if t["link"]:
+            out.append(f"🎨 {t['link']}")
+        if t["translation"]:
+            out.append(f"🌐 Translation: {TRANSLATION[t['translation']]}")
     if t["deadline"]:
         out.append(deadline_text(t["deadline"]))
     if t["remind_at"]:
@@ -363,6 +433,8 @@ def line(t):
         out += f"\n     ⏰ {nice(local(t['due']))}{repeat_text(t['repeat'])}"
     if t["deadline"]:
         out += f"\n     {deadline_text(t['deadline'])}"
+    if t["sprint"]:
+        out += f"\n     📍 {STATUS[t['status']]}" + (f", {t['assignee']}" if t["assignee"] else "")
     return out
 
 
@@ -370,11 +442,14 @@ def keyboard(t, kind):
     i = t["id"]
     done = Btn("✅ Done today" if t["repeat"] == "daily" or t["repeat"] == "weekdays" else "✅ Done",
                callback_data=f"done:{i}:{t['due'] or 0}")
+    if t["sprint"] and t["status"] in NEXT:     # sprint tasks move one step instead of finishing
+        done = Btn("➡️ " + STATUS[NEXT[t["status"]]], callback_data=f"status:{i}:{NEXT[t['status']]}")
     finish_all = [Btn("🏁 Finish completely", callback_data=f"close:{i}")] if t["repeat"] else []
     if kind == "remind":
         link = [Btn("Open task", web_app=WebAppInfo(f"{PUBLIC_URL}/?task={i}"))] if PUBLIC_URL else []
-        rows = [[done, Btn("⏰ 1 hour", callback_data=f"hour:{i}"),
-                 Btn("📅 Tomorrow", callback_data=f"tomorrow:{i}")], finish_all, link]
+        later = [Btn("⏰ 1 hour", callback_data=f"hour:{i}"),
+                 Btn("📅 Tomorrow", callback_data=f"tomorrow:{i}")]
+        rows = [[done], later, link] if t["sprint"] else [[done, *later], finish_all, link]
     elif kind == "when":
         rows = [[Btn("1 hour", callback_data=f"hour:{i}"),
                  Btn(f"Tomorrow {DEFAULT_TEXT}", callback_data=f"tomorrow:{i}")],
@@ -618,7 +693,8 @@ async def send_list(send, tasks, heading, empty):
     text = heading + "\n\n" + "\n".join(line(t) for t in shown)
     if len(tasks) > 20:
         text += f"\n\n…and {len(tasks) - 20} more"
-    buttons = [Btn(f"✅ {t['id']}", callback_data=f"done:{t['id']}:{t['due'] or 0}") for t in shown]
+    buttons = [Btn(f"✅ {t['id']}", callback_data=f"done:{t['id']}:{t['due'] or 0}")
+               for t in shown if not t["sprint"]]
     rows = [buttons[i:i + 5] for i in range(0, len(buttons), 5)]
     await send(text, reply_markup=InlineKeyboardMarkup(rows))
 
@@ -667,6 +743,8 @@ async def delete_cmd(update, ctx):
 
 def finish(s, t):
     nxt = s.complete(t)
+    if t["sprint"]:
+        return f"✅ Done: {t['title']}"
     return f"✅ Done: {t['title']}" + (f"\nNext: {nice(nxt)}" if nxt else "")
 
 
@@ -708,6 +786,11 @@ async def message(update, ctx):
     if replied and replied.from_user and replied.from_user.id == ctx.bot.id and not msg.forward_origin:
         m = re.search(r"\(task (\d+)\)$", replied.text or "", re.M)
         t = s.task(int(m[1])) if m else None
+        sent = msg.document or (msg.photo[-1] if msg.photo else None) or msg.video
+        if t and sent:
+            s.add_file(getattr(sent, "file_name", None) or "Photo", sent.file_size, sent.file_id, t["id"])
+            await msg.reply_text(f"📎 Attached to {t['title']}")
+            return
         if t:
             await change(s, t, text, msg.reply_text)
             return
@@ -754,6 +837,10 @@ async def button(update, ctx):
     if when:
         s.schedule(t, when)
         text = card(s.task(t["id"]))
+    elif action == "status":
+        if extra[0] in STATUS:
+            s.set_status(t, extra[0])
+        text = card(s.any(t["id"]))
     elif action == "done":
         text = finish(s, t)
     elif action == "close":
@@ -867,18 +954,33 @@ def app_state(s):
     midnight = stamp(at_time(now(), (0, 0)))
     today = now().date().isoformat()
     tasks = []
-    for t in s.run("SELECT * FROM task WHERE done_at IS NULL OR done_at>=? "
-                   "ORDER BY COALESCE(due,deadline) IS NULL, COALESCE(due,deadline), id", midnight).fetchall():
+    recent_sprints = (now() - timedelta(days=186)).strftime("%Y-%m-1")
+    for t in s.run("SELECT * FROM task WHERE done_at IS NULL OR done_at>=? OR sprint>=? "
+                   "ORDER BY COALESCE(due,deadline) IS NULL, COALESCE(due,deadline), id",
+                   midnight, recent_sprints).fetchall():
         days = s.history(t["id"]) if t["repeat"] else set()
         tasks.append({
             "id": t["id"], "title": t["title"], "description": t["description"] or "",
             "due": plain(t["due"]), "deadline": plain(t["deadline"]), "remind": plain(t["remind_at"]),
             "repeat": t["repeat"], "time": f"{t['hour']:02d}:{t['minute']:02d}" if t["hour"] is not None else None,
-            "doneToday": bool(t["done_at"]) or today in days, "closed": bool(t["done_at"]),
+            "doneToday": (t["done_at"] or 0) >= midnight or today in days, "closed": bool(t["done_at"]),
+            "sprint": t["sprint"], "status": t["status"], "assignee": t["assignee"] or "", "rule": t["rule"],
+            "kind": t["kind"], "link": t["link"] or "", "begins": t["begins"], "swap": t["swap_id"],
+            "translation": t["translation"] or "",
+            "files": [{"id": f["id"], "name": f["name"], "size": f["size"]} for f in s.files(t["id"])],
             "board": board(t, days)})
     recent = [r["title"] for r in s.run(
-        "SELECT title, MAX(id) AS last FROM task GROUP BY title ORDER BY last DESC LIMIT 6")]
-    return {"now": plain(stamp(now())), "tasks": tasks, "recent": recent}
+        "SELECT title, MAX(id) AS last FROM task WHERE sprint IS NULL GROUP BY title ORDER BY last DESC LIMIT 6")]
+    people = [r["assignee"] for r in s.run(
+        "SELECT assignee, COUNT(*) AS n FROM task WHERE assignee IS NOT NULL GROUP BY assignee ORDER BY n DESC, assignee")]
+    return {"now": plain(stamp(now())), "tasks": tasks, "recent": recent, "people": people,
+            "sprint": s.get("sprint") or default_sprint(), "team": TEAM, "flows": {k: list(v.items()) for k, v in FLOWS.items()}}
+
+
+def valid_sprint(text):
+    if not re.fullmatch(r"20[0-9]{2}-(0[1-9]|1[0-2])-[1-3]", str(text)):
+        raise ValueError("Choose a sprint.")
+    return text
 
 
 def save_form(s, data, t=None):
@@ -888,6 +990,36 @@ def save_form(s, data, t=None):
         raise ValueError("Add a task name first.")
     note = str(data.get("description") or "").strip()
     rule = data.get("rule")
+    sprint = status = person = kind = link = begins = translation = None
+    if data.get("sprint"):
+        sprint = valid_sprint(data["sprint"])
+        kind = data.get("kind")
+        if kind not in FLOWS or data.get("status") not in FLOWS[kind]:
+            raise ValueError("Choose a status.")
+        status = data["status"]
+        link = str(data.get("link") or "").strip()[:1000] or None
+        if link and "://" not in link:
+            link = "https://" + link
+        if link and not re.fullmatch(r"https?://[^\s<>\"]+\.[^\s<>\"]+", link):
+            raise ValueError("That UI link doesn't look right. Copy the full address.")
+        begins = data.get("begins") or None
+        try:
+            begins = begins and date.fromisoformat(begins).isoformat()
+        except (ValueError, TypeError):
+            raise ValueError("That start date isn't valid.")
+        if begins and data.get("deadline") and begins > str(data["deadline"])[:10]:
+            raise ValueError("The start date is after the end date.")
+        translation = data.get("translation") or ""
+        if translation not in TRANSLATION:
+            raise ValueError("Choose a translation status.")
+        person = shorten(" ".join(str(data.get("assignee") or "").split()), 60) or None
+        if title.lower().startswith(TEAM.lower()):
+            title = title[len(TEAM):].strip()
+        if not title:
+            raise ValueError("Add a task name first.")
+        title = f"{TEAM} {title}"
+        if rule not in ("before", "sameday", "none"):
+            raise ValueError("Choose when to be reminded.")
     try:
         deadline = when_from(data["deadline"]) if data.get("deadline") else None
         hour, minute = map(int, str(data.get("time") or "9:30").split(":"))
@@ -908,9 +1040,17 @@ def save_form(s, data, t=None):
         due = once
         keep = t is not None and not t["repeat"] and t["due"] == stamp(due)
     elif rule == "before":
-        if not deadline:
+        if not deadline and not sprint:
             raise ValueError("Set a deadline to be reminded the day before.")
-        due = at_time(deadline - timedelta(days=1), (hour, minute))
+        due = at_time(deadline - timedelta(days=1), (hour, minute)) if deadline else None
+        keep = t is not None and t["due"] == stamp(due)
+        if due and due <= now() and not keep:
+            due = None           # too late for that; the deadline alert still comes
+    elif rule == "sameday":
+        due = at_time(deadline, (hour, minute)) if deadline else None
+        keep = t is not None and t["due"] == stamp(due)
+        if due and due <= now() and not keep:
+            due = None
     elif rule == "none":
         due = None
         keep = t is not None and t["due"] is None
@@ -922,8 +1062,24 @@ def save_form(s, data, t=None):
         if deadline and due > deadline:
             raise ValueError("The first reminder would come after the deadline.")
 
+    ids = [int(f["id"]) for f in data.get("files") or [] if isinstance(f, dict) and str(f.get("id")).isdigit()]
+
+    def extras(tid):
+        s.run("UPDATE task SET kind=?, link=?, begins=?, translation=? WHERE id=?",
+              kind, link, begins, translation, tid)
+        for f in s.files(tid):
+            if f["id"] not in ids:
+                s.run("DELETE FROM file WHERE id=?", f["id"])
+        for i in ids:
+            s.run("UPDATE file SET task_id=? WHERE id=? AND task_id IS NULL", tid, i)
+
     if t is None:
-        s.add(title, due, repeat, note, deadline)
+        t = s.add(title, due, repeat, note, deadline)
+        extras(t["id"])
+        s.run("UPDATE task SET rule=?, hour=?, minute=?, sprint=?, status=?, assignee=? WHERE id=?",
+              rule, hour, minute, sprint, None, person, t["id"])
+        if sprint:
+            s.set_status(s.any(t["id"]), status)
         return
     s.run("UPDATE task SET title=?, description=? WHERE id=?",
           shorten(title, 300), shorten(note, 1500) or None, t["id"])
@@ -932,10 +1088,15 @@ def save_form(s, data, t=None):
             s.set_repeat(t, due, repeat)
         else:
             s.run("UPDATE task SET repeat=NULL, start=NULL, due=?, remind_at=?, hour=?, minute=? WHERE id=?",
-                  stamp(due), stamp(due), due.hour if due else None, due.minute if due else None, t["id"])
+                  stamp(due), stamp(due), hour, minute, t["id"])
             s.run("DELETE FROM history WHERE task_id=?", t["id"])
+    s.run("UPDATE task SET rule=?, hour=?, minute=?, sprint=?, assignee=? WHERE id=?",
+          rule, hour, minute, sprint, person, t["id"])
+    extras(t["id"])
     if not same_deadline:
-        s.set_deadline(s.task(t["id"]), deadline)
+        s.set_deadline(s.any(t["id"]), deadline)
+    if sprint:
+        s.set_status(s.any(t["id"]), status)
 
 
 def telegram_user(init_data, token):
@@ -1014,11 +1175,21 @@ def web_server(app):
         if action == "undo":
             s.undo(tid)
             return web.json_response(app_state(s))
-        t = s.task(tid)
+        t = s.any(tid) if action in ("status", "delete", "save") else s.task(tid)
+        if t and t["done_at"] and action == "save" and not t["sprint"]:
+            t = None
         if not t:
             return problem(404, "This task is already finished or deleted.")
         if action == "done":
             s.complete(t)
+        elif action == "status":
+            data = await body(request)
+            if not t["sprint"] or data.get("status") not in FLOWS[t["kind"]]:
+                raise ValueError("Choose a status.")
+            s.set_status(t, data["status"])
+            other = data.get("other")
+            other = other if data["status"] == "changed" and type(other) is int and other != tid and s.any(other) else None
+            s.run("UPDATE task SET swap_id=? WHERE id=?", other, tid)
         elif action == "close":
             s.close(t)
         elif action == "delete":
@@ -1029,10 +1200,52 @@ def web_server(app):
             save_form(s, await body(request), t)
         return web.json_response(app_state(s))
 
+    async def upload(request):
+        """Keep an attachment safely in the owner's own chat with the bot."""
+        data = bytearray()
+        async for part in request.content.iter_chunked(64 * 1024):
+            data += part
+            if len(data) > MAX_FILE:
+                return problem(413, "That file is too big. The limit is 20 MB.")
+        if not data:
+            raise ValueError("That file is empty.")
+        name = re.sub(r"[\x00-\x1f/\\\\]", "", unquote(request.headers.get("X-File-Name", ""))).strip()[:120] or "File"
+        try:
+            sent = await app.bot.send_document(int(s.get("owner")), bytes(data), filename=name,
+                                               caption="📎 Attachment", disable_notification=True,
+                                               disable_content_type_detection=True,
+                                               read_timeout=60, write_timeout=120)
+        except TelegramError as e:
+            log.error("Upload failed: %s", e)
+            return problem(502, "Telegram didn't accept that file. Try again.")
+        return web.json_response({"id": s.add_file(name, len(data), sent.document.file_id),
+                                  "name": name, "size": len(data)})
+
+    async def send_file(request):
+        f = s.run("SELECT * FROM file WHERE id=?", int(request.match_info["id"])).fetchone()
+        if not f:
+            return problem(404, "That file is no longer attached.")
+        owner = int(s.get("owner"))
+        try:
+            await app.bot.send_document(owner, f["telegram_id"], caption=f["name"])
+        except TelegramError:
+            try:                 # photos and videos sent in the chat
+                await app.bot.send_photo(owner, f["telegram_id"], caption=f["name"])
+            except TelegramError as e:
+                log.error("Could not send the file: %s", e)
+                return problem(502, "Telegram couldn't send that file. Try again.")
+        return web.json_response({"ok": True})
+
+    async def choose_sprint(request):
+        s.set("sprint", valid_sprint((await body(request)).get("sprint")))
+        return web.json_response(app_state(s))
+
     server = web.Application(middlewares=[guard], client_max_size=64 * 1024)
     server.add_routes([
         web.get("/", page), web.get("/sdk.js", sdk), web.get("/api/state", state), web.post("/api/tasks", create),
-        web.post(r"/api/tasks/{id:\d{1,9}}/{action:done|undo|close|delete|snooze|save}", act)])
+        web.post("/api/sprint", choose_sprint), web.post("/api/files", upload),
+        web.post(r"/api/files/{id:\d{1,9}}/send", send_file),
+        web.post(r"/api/tasks/{id:\d{1,9}}/{action:done|undo|close|delete|snooze|save|status}", act)])
     return server
 
 
@@ -1213,7 +1426,7 @@ def main():
     data = Path(volume or HERE)
     if ONLINE:
         print("Tasks are saved in", data if volume else "a TEMPORARY place. Add a volume, or they will be lost.", flush=True)
-    print("Bot version 3.2 is running. Press Ctrl+C to stop.", flush=True)
+    print("Bot version 4 is running. Press Ctrl+C to stop.", flush=True)
     build(token, data / "tasks.db").run_polling(allowed_updates=Update.ALL_TYPES)
 
 
