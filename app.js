@@ -103,8 +103,10 @@
   var cache = {};
   function loadScreen(name) {
     if (cache[name]) return cache[name];
-    cache[name] = fetch('screens/' + name + '.dc.html', { cache: 'no-cache' })
-      .then(function (r) { if (!r.ok) throw new Error('Missing screen ' + name); return r.text(); })
+    // Screens can sit in screens/ or next to index.html
+    var get = function (url) { return fetch(url, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('Missing screen ' + name); return r.text(); }); };
+    cache[name] = get('screens/' + name + '.dc.html')
+      .catch(function () { return get(name + '.dc.html'); })
       .then(function (src) { return compile(name, src); });
     return cache[name];
   }
@@ -159,6 +161,7 @@
       updateBack();
     }).catch(function (e) {
       console.error(e);
+      delete cache[target.screen];
       stage.innerHTML = '<p style="padding:120px 24px;text-align:center;font:15px -apple-system,sans-serif;color:#5E5E63">This screen could not load. Check your connection and try again.</p>';
     });
   }

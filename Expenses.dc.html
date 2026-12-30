@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>$aveMate · Monthly expenses</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=optional">
+<style>
+html,body{margin:0;background:#F2F2F7;-webkit-font-smoothing:antialiased}
+a{color:#A50000}
+input::placeholder{color:#8A8A8E}
+input{border:0;outline:none;background:transparent}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{0%{opacity:0;transform:scale(.5)}60%{opacity:1;transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes slideDown{from{opacity:0;transform:translateY(-16px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes shakeA{0%,100%{transform:none}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(3px)}}
+@keyframes shakeB{0%,100%{transform:none}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(3px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-9deg)}40%{transform:rotate(7deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(2deg)}}
+@keyframes unlock{0%,30%{transform:translateY(0)}60%{transform:translateY(-22px)}75%{transform:translateY(-16px)}100%{transform:translateY(-19px)}}
+@keyframes errIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes barIn{from{opacity:0;transform:translateY(40px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes menuIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.in{animation:rise .36s cubic-bezier(.2,.9,.25,1) both}
+.glass{background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 8px 28px rgba(0,0,0,.10)}
+.glass-dark{background:rgba(255,255,255,.18);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.press{transition:transform .35s cubic-bezier(.3,1.6,.5,1),filter .2s ease,background-color .2s ease;-webkit-tap-highlight-color:transparent}
+.press:hover{filter:brightness(1.05)}
+.press:active{transform:scale(.95);transition-duration:.12s}
+.soft:hover{background-color:rgba(120,120,128,.2) !important}
+.row{transition:background-color .2s ease}
+.row:focus-within{background-color:#FFF5F5}
+.knob{transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+.track{transition:background-color .25s ease}
+.tab{transition:color .25s ease,transform .3s cubic-bezier(.3,1.6,.5,1)}
+.tab:active{transform:scale(.9)}
+.tab:hover{color:#1C1C1E !important}
+.card{transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.card:active{transform:scale(.98)}
+.menu-item{transition:background-color .15s ease}
+.menu-item:hover{background-color:rgba(120,120,128,.14) !important}
+.text-link{text-decoration:none;font-weight:600;transition:opacity .2s ease}
+.text-link:hover{opacity:.7}
+.foot a{color:#5E5E63;text-decoration:none}
+.foot a:hover{color:#1C1C1E}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}}
+a.row,a.menu-item{text-decoration:none}
+.emoji{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-style:normal;display:inline-block}
+.sfield{display:block;width:100%;height:50px;box-sizing:border-box;border:1px solid transparent;border-radius:14px;padding:0 14px;font:400 17px -apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,sans-serif;color:#1C1C1E;background:#fff;outline:none;transition:border-color .2s ease,box-shadow .2s ease;-webkit-appearance:none;appearance:none}
+.sfield:focus{border-color:transparent;box-shadow:0 0 0 3px rgba(165,0,0,.22)}
+.sfield::placeholder{color:#8A8A8E}
+textarea.sfield{height:96px;padding:12px 14px;resize:none;line-height:1.4}
+select.sfield{cursor:pointer;padding-right:40px}
+.slabel{display:block;font-size:15px;font-weight:600;margin-bottom:8px;color:#1C1C1E}
+.req{color:#D70015}
+.glass.press:active{transform:scale(1.07);filter:brightness(1.08) saturate(1.1);transition-duration:.18s}
+.glass-dark.press:active{transform:scale(1.06);filter:brightness(1.15)}
+.grab{touch-action:none;cursor:grab}
+.grab:active{cursor:grabbing}
+.field{flex-grow:1;min-width:0;height:52px;font:400 17px -apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,sans-serif;color:#1C1C1E;border:0;outline:none;background:transparent;text-align:right}
+.field::-webkit-calendar-picker-indicator{opacity:.55}
+textarea.field{text-align:left;height:84px;padding:14px 0;resize:none;line-height:1.35}
+select.field{-webkit-appearance:none;appearance:none;cursor:pointer;text-align-last:right}
+.date-pill{display:inline-block;padding:6px 12px;border-radius:9px;background:rgba(118,118,128,.12);color:#1C1C1E;font:400 17px -apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,sans-serif;font-variant-numeric:tabular-nums;transition:background-color .2s ease}
+.date-btn{flex-grow:1;min-width:0;min-height:52px;border:0;background:none;padding:0;display:flex;align-items:center;justify-content:flex-end;cursor:pointer}
+.date-btn:hover .date-pill{background:rgba(118,118,128,.2)}
+.date-btn:active .date-pill{background:rgba(165,0,0,.12);color:#A50000}
+.dp-day{transition:background-color .2s ease,transform .25s cubic-bezier(.3,1.6,.5,1),color .2s ease}
+.dp-day:hover{background-color:rgba(118,118,128,.12)}
+.dp-day:active{transform:scale(.88)}
+.date-btn:disabled{cursor:default}.date-btn:disabled .date-pill{background:none;padding-right:0;color:#3A3A3C}
+@keyframes coinDrop{0%,55%{transform:translateY(0);opacity:1}75%{transform:translateY(18px);opacity:0}76%{transform:translateY(-14px);opacity:0}100%{transform:translateY(0);opacity:1}}
+
+@keyframes sheetUp{from{transform:translateY(105%)}to{transform:none}}
+@keyframes alertIn{from{opacity:0;transform:scale(1.15)}to{opacity:1;transform:none}}
+.field{flex-grow:1;min-width:0;height:50px;font:400 17px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif;color:#1C1C1E;border:0;outline:none;background:transparent;text-align:right}
+.field::-webkit-calendar-picker-indicator{opacity:.55}
+textarea.field{text-align:left;height:84px;padding:14px 0;resize:none;line-height:1.35}
+select.field{-webkit-appearance:none;appearance:none;cursor:pointer;text-align-last:right}
+.swatch{transition:transform .3s cubic-bezier(.3,1.6,.5,1),box-shadow .2s ease}
+.swatch:hover{transform:scale(1.1)}
+.icon-pick{transition:transform .3s cubic-bezier(.3,1.6,.5,1),background-color .2s ease,color .2s ease}
+.icon-pick:hover{transform:scale(1.08)}
+.swipe:focus-visible{outline:3px solid rgba(165,0,0,.35);outline-offset:-3px}
+
+/* native feel */
+html,body{overscroll-behavior:none}
+*{-webkit-tap-highlight-color:transparent;scrollbar-width:none}
+*::-webkit-scrollbar{display:none;width:0;height:0}
+[onScroll],div[style*="overflow-y: auto"]{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select{-webkit-user-select:text;user-select:text}
+img,svg{-webkit-user-drag:none;user-drag:none}
+button,a{outline:none}
+:focus{outline:none}
+:focus-visible{outline:2px solid rgba(165,0,0,.45);outline-offset:2px}
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
+.swipe:focus-visible{outline:none}
+</style>
+</helmet>
+<div style="width: 414px; height: 896px; box-sizing: border-box; background: #F2F2F7; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif; color: #1C1C1E; position: relative; overflow: hidden">
+
+  <!-- ================= GOAL LIST ================= -->
+  <sc-if value="{{isList}}" hint-placeholder-val="{{ true }}">
+    <div onScroll="{{onScroll}}" style="height: 100%; box-sizing: border-box; overflow-y: auto; padding: 119px 15px 173px">
+      <h1 class="in" style="margin: 18px 4px 0; font-size: 34px; font-weight: 700; letter-spacing: -0.8px; animation-delay: .03s">{{listTitle}}</h1>
+      <p class="in" style="margin: 4px 4px 0; font-size: 15px; color: #5E5E63; animation-delay: .04s">{{listSub}}</p>
+
+      <div class="in" style="margin-top: 15px; background: #fff; border-radius: 26px; padding: 18px; animation-delay: .06s">
+        <div style="display: flex; justify-content: space-between; align-items: baseline">
+          <span style="font-size: 15px; color: #5E5E63">{{progressLabel}}</span>
+          <span style="font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums">{{totalPct}}</span>
+        </div>
+        <div style="margin-top: 10px; height: 8px; border-radius: 999px; background: #EFEFF4; overflow: hidden">
+          <div style="height: 100%; width: {{totalPctW}}; border-radius: 999px; background: {{accent}}; transition: width .6s cubic-bezier(.2,.9,.25,1); transform-origin: left center; animation: grow .6s cubic-bezier(.2,.9,.25,1) .14s both"></div>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 15px; margin-top: 15px">
+        <sc-for list="{{goals}}" as="g" hint-placeholder-count="6">
+          <div style="display: flex; align-items: center; gap: 10px; animation: rise .33s cubic-bezier(.2,.9,.25,1) {{g.delay}} both">
+            <sc-if value="{{editing}}" hint-placeholder-val="{{ false }}">
+              <button type="button" class="press" onClick="{{g.askDelete}}" aria-label="Delete {{g.name}}" style="width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%; border: 0; background: #D70015; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; animation: pop .21s cubic-bezier(.3,1.6,.5,1) both"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14"><path d="M3 7h8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"></path></svg></button>
+            </sc-if>
+            <div style="position: relative; flex-grow: 1; min-width: 0; border-radius: 22px; overflow: hidden">
+              <div style="position: absolute; top: 0; right: 0; bottom: 0; width: 160px; display: flex">
+                <button type="button" onClick="{{g.edit}}" tabindex="-1" style="flex: 1; border: 0; background: #248A3D; color: #fff; font: 600 15px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16Z M13.5 6.5l4 4"></path></svg>Edit</button>
+                <button type="button" onClick="{{g.askDelete}}" tabindex="-1" style="flex: 1; border: 0; background: #D70015; color: #fff; font: 600 15px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16 M9.5 7V4.5h5V7 M6 7l1 12.5A1.5 1.5 0 0 0 8.5 21h7a1.5 1.5 0 0 0 1.5-1.5L18 7 M10 11v6 M14 11v6"></path></svg>Delete</button>
+              </div>
+              <div class="swipe" role="button" tabindex="0" aria-label="Open {{g.name}}" onPointerDown="{{g.down}}" onPointerMove="{{g.move}}" onPointerUp="{{g.up}}" onPointerCancel="{{g.up}}" onClick="{{g.tap}}" onKeyDown="{{g.key}}" style="position: relative; background: #fff; padding: 14px 14px 14px 16px; display: flex; align-items: center; gap: 14px; cursor: pointer; touch-action: pan-y; user-select: none; transform: translateX({{g.dx}}px); transition: {{g.trans}}">
+                <span style="width: 46px; height: 46px; border-radius: 13px; background: color-mix(in srgb, {{g.color}} 16%, #fff); display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: inset 0 1px 0 rgba(255,255,255,.3)"><span class="emoji" aria-hidden="true" style="font-size: 29px; line-height: 1">{{g.icon}}</span></span>
+                <span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+                  <span style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+                    <span style="font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{g.name}}</span>
+                    <span style="font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums">{{g.amountText}}</span>
+                  </span>
+                  <span style="display: block; height: 6px; border-radius: 999px; background: #EFEFF4; overflow: hidden">
+                    <span style="display: block; height: 100%; width: {{g.pctW}}; border-radius: 999px; background: {{g.color}}; transform-origin: left center; animation: grow .6s cubic-bezier(.2,.9,.25,1) .17s both"></span>
+                  </span>
+                  <span style="display: flex; justify-content: space-between; font-size: 13px; color: #5E5E63; font-variant-numeric: tabular-nums">
+                    <span>Saved {{g.savedText}}</span><span>Left {{g.leftText}}</span>
+                  </span>
+                </span>
+                <svg aria-hidden="true" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="#C4C4C6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="m1 1 6 6-6 6"></path></svg>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      <sc-if value="{{noGoals}}" hint-placeholder-val="{{ false }}">
+        <p style="margin: 40px 0 0; text-align: center; color: #5E5E63; font-size: 15px">Nothing here yet. Tap + to add an expense.</p>
+      </sc-if>
+      <p style="margin: 16px 0 0; text-align: center; font-size: 13px; color: #6C6C70; animation: fade .3s ease .35s both">Swipe left on {{rowNoun}} to edit or delete it</p>
+    </div>
+    <sc-if value="{{isCats}}" hint-placeholder-val="{{ true }}">
+    <button type="button" class="press" onClick="{{openAdd}}" aria-label="Add an expense" style="position: absolute; right: 15px; bottom: 94px; width: 64px; height: 64px; border-radius: 50%; border: 0; background: {{accent}}; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 10px 24px rgba(165,0,0,.35)">
+      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 4v16M4 12h16"></path></svg>
+    </button>
+    </sc-if>
+  <div style="position: absolute; top: 0; left: 0; right: 0; box-sizing: border-box; height: 104px; padding: 50px 15px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: rgba(242,242,247,.72); -webkit-backdrop-filter: blur(16px) saturate(180%); backdrop-filter: blur(16px) saturate(180%); -webkit-mask-image: linear-gradient(#000 calc(100% - 14px), transparent); mask-image: linear-gradient(#000 calc(100% - 14px), transparent)">
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: -24px; height: 24px; pointer-events: none; background: linear-gradient(rgba(242,242,247,.85), rgba(242,242,247,0)); opacity: {{barTitleOp}}; transition: opacity .25s ease"></div>
+        <sc-if value="{{isCats}}" hint-placeholder-val="{{ true }}"><a href="Home.dc.html" class="glass press" aria-label="Back to home" style="width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #1C1C1E"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"></path></svg></a></sc-if>
+        <sc-if value="{{isItems}}" hint-placeholder-val="{{ false }}"><button type="button" class="glass press" onClick="{{toCats}}" aria-label="Back to main expenses" style="width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #1C1C1E; cursor: pointer; padding: 0"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"></path></svg></button></sc-if>
+<span style="flex-grow: 1; text-align: center; font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: {{barTitleOp}}; transition: opacity .25s ease">{{listTitle}}</span>
+        <button type="button" class="glass press" onClick="{{toggleEditing}}" style="height: 44px; padding: 0 18px; border-radius: 999px; font: 600 16px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif; color: {{editColor}}; cursor: pointer">{{editLabel}}</button>
+  </div>
+  </sc-if>
+
+  <!-- ================= ADD GOAL ================= -->
+  <sc-if value="{{isAdd}}" hint-placeholder-val="{{ false }}">
+    <div onScroll="{{onScroll}}" style="height: 100%; box-sizing: border-box; overflow-y: auto; padding: 119px 15px 15px">
+      <div style="display: flex; flex-direction: column; align-items: center; margin-top: 15px">
+        <span style="width: 96px; height: 96px; border-radius: 28px; background: color-mix(in srgb, {{f.color}} 16%, #fff); display: flex; align-items: center; justify-content: center; box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 12px 28px rgba(0,0,0,.14); transition: background-color .3s ease; animation: pop .36s cubic-bezier(.3,1.4,.5,1) .02s both"><span class="emoji" aria-hidden="true" style="font-size: 58px; line-height: 1">{{fIcon}}</span></span>
+      </div>
+      <div class="in" style="margin-top: 15px; background: #fff; border-radius: 26px; padding: 16px; animation-delay: .03s">
+        <p style="margin: 0 0 12px; font-size: 13px; font-weight: 600; color: #5E5E63">Icon</p>
+        <div style="display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px">
+          <sc-for list="{{iconChoices}}" as="ic" hint-placeholder-count="8">
+            <button type="button" class="icon-pick" onClick="{{ic.pick}}" aria-label="{{ic.label}}" aria-pressed="{{ic.on}}" style="aspect-ratio: 1; border-radius: 12px; border: 0; background: {{ic.bg}}; color: {{ic.fg}}; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0"><span class="emoji" aria-hidden="true" style="font-size: 26px; line-height: 1">{{ic.path}}</span></button>
+          </sc-for>
+        </div>
+        <p style="margin: 18px 0 12px; font-size: 13px; font-weight: 600; color: #5E5E63">Color</p>
+        <div style="display: flex; justify-content: space-between">
+          <sc-for list="{{colorChoices}}" as="c" hint-placeholder-count="7">
+            <button type="button" class="swatch" onClick="{{c.pick}}" aria-label="{{c.label}}" aria-pressed="{{c.on}}" style="width: 36px; height: 36px; border-radius: 50%; border: 0; background: {{c.hex}}; cursor: pointer; box-shadow: {{c.ring}}; padding: 0"></button>
+          </sc-for>
+        </div>
+      </div>
+      <div class="in" style="margin-top: 15px; animation-delay: .06s"><div style="background: #fff; border-radius: 26px; overflow: hidden; animation: {{shake}}">
+        <label class="row" style="display: flex; align-items: center; gap: 12px; padding: 0 16px"><span style="font-size: 17px; flex-shrink: 0">Main expense</span>
+          <select class="field" value="{{f.cat}}" onChange="{{setCat}}" style="color: {{accent}}">
+            <sc-for list="{{catOptions}}" as="o" hint-placeholder-count="5"><option value="{{o.id}}">{{o.name}}</option></sc-for>
+          </select>
+        </label>
+        
+        <label class="row" style="display: flex; align-items: center; gap: 12px; padding: 0 16px"><span style="font-size: 17px; flex-shrink: 0">Name</span><input class="field" type="text" placeholder="e.g. Rent, Groceries" value="{{f.name}}" onChange="{{setName}}"></label>
+        
+        <label class="row" style="display: flex; align-items: center; gap: 12px; padding: 0 16px"><span style="font-size: 17px; flex-shrink: 0">Monthly amount</span><input class="field" type="text" inputmode="decimal" placeholder="$0" value="{{f.amount}}" onChange="{{setAmount}}"></label>
+        
+        <label class="row" style="display: flex; align-items: center; gap: 12px; padding: 0 16px"><span style="font-size: 17px; flex-shrink: 0">Next due date</span><button type="button" class="date-btn" onClick="{{dpOpen_date}}"><span class="date-pill">{{dpText_date}}</span></button></label>
+      </div></div>
+      <div class="in" style="margin-top: 15px; background: #fff; border-radius: 26px; padding: 0 16px; animation-delay: .08s">
+        <label style="display: block"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Description</span><textarea class="field" placeholder="Description (optional)" value="{{f.desc}}" onChange="{{setDesc}}" style="width: 100%"></textarea></label>
+      </div>
+      <sc-if value="{{err}}" hint-placeholder-val="{{ false }}">
+        <p role="alert" style="margin: 10px 16px 0; font-size: 13px; color: #D70015; animation: errIn .25s ease both">{{err}}</p>
+      </sc-if>
+      <button type="button" class="press in" onClick="{{saveGoal}}" style="margin-top: 15px; height: 54px; width: 100%; box-sizing: border-box; border: 0; border-radius: 999px; background: {{accent}}; color: #fff; display: flex; align-items: center; justify-content: center; gap: 10px; font: 600 17px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif; letter-spacing: -0.2px; text-decoration: none; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -1px 0 rgba(0,0,0,.15), 0 8px 20px rgba(165,0,0,.28); animation-delay: .1s">Save expense</button>
+    </div>
+  <div style="position: absolute; top: 0; left: 0; right: 0; box-sizing: border-box; height: 104px; padding: 50px 15px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: rgba(242,242,247,.72); -webkit-backdrop-filter: blur(16px) saturate(180%); backdrop-filter: blur(16px) saturate(180%); -webkit-mask-image: linear-gradient(#000 calc(100% - 14px), transparent); mask-image: linear-gradient(#000 calc(100% - 14px), transparent)">
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: -24px; height: 24px; pointer-events: none; background: linear-gradient(rgba(242,242,247,.85), rgba(242,242,247,0)); opacity: {{barTitleOp}}; transition: opacity .25s ease"></div>
+        <button type="button" class="glass press" onClick="{{back}}" aria-label="Back" style="width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #1C1C1E; cursor: pointer; padding: 0"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"></path></svg></button>
+        <h1 style="margin: 0; flex-grow: 1; text-align: center; font-size: 17px; font-weight: 600">New expense</h1>
+        <span style="width: 44px"></span>
+  </div>
+  </sc-if>
+
+  <!-- ================= GOAL DETAIL ================= -->
+  <sc-if value="{{isDetail}}" hint-placeholder-val="{{ false }}">
+    <div onScroll="{{onScroll}}" style="height: 100%; box-sizing: border-box; overflow-y: auto; padding: 119px 15px 94px">
+
+      <div class="glass in" role="tablist" style="position: relative; margin-top: 15px; height: 44px; border-radius: 999px; padding: 3px; display: flex; animation-delay: .02s">
+        <span aria-hidden="true" style="position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 999px; background: #fff; box-shadow: 0 3px 10px rgba(0,0,0,.12); transform: {{segX}}; transition: transform .45s cubic-bezier(.3,1.3,.5,1)"></span>
+        <button type="button" role="tab" aria-selected="{{isOverview}}" onClick="{{tabOverview}}" style="position: relative; flex: 1; border: 0; background: none; font: 600 15px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif; color: {{ovColor}}; cursor: pointer">Overview</button>
+        <button type="button" role="tab" aria-selected="{{isTx}}" onClick="{{tabTx}}" style="position: relative; flex: 1; border: 0; background: none; font: 600 15px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif; color: {{txColor}}; cursor: pointer">Transactions</button>
+      </div>
+
+      <sc-if value="{{isOverview}}" hint-placeholder-val="{{ true }}">
+        <div class="in" style="margin-top: 15px; background: #fff; border-radius: 28px; padding: 22px 18px 20px; animation-delay: .03s">
+          <div style="position: relative; width: 260px; height: 224px; margin: 0 auto">
+            <svg width="260" height="260" viewBox="0 0 280 280" aria-hidden="true" style="position: absolute; top: 0; left: 0">
+              <circle cx="140" cy="140" r="120" fill="none" stroke="#EFEFF4" stroke-width="24" stroke-linecap="round" stroke-dasharray="565.5 754" transform="rotate(135 140 140)"></circle>
+              <circle cx="140" cy="140" r="120" fill="none" stroke="{{cur.color}}" stroke-width="24" stroke-linecap="round" stroke-dasharray="{{gaugeDash}}" transform="rotate(135 140 140)" style="transition: stroke-dasharray 1.1s cubic-bezier(.2,.9,.25,1)"></circle>
+            </svg>
+            <span style="position: absolute; left: 50%; top: 44px; margin-left: -40px; width: 80px; height: 80px; border-radius: 24px; background: color-mix(in srgb, {{cur.color}} 16%, #fff); display: flex; align-items: center; justify-content: center; box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 12px 26px rgba(0,0,0,.16); animation: pop .36s cubic-bezier(.3,1.4,.5,1) .07s both"><span class="emoji" aria-hidden="true" style="font-size: 55px; line-height: 1">{{cur.icon}}</span></span>
+            <span style="position: absolute; left: 0; right: 0; top: 136px; text-align: center; font-size: 30px; line-height: 36px; font-weight: 700; letter-spacing: -0.6px; font-variant-numeric: tabular-nums">{{cur.pctText}}</span>
+          </div>
+          <sc-if value="{{cur.reached}}" hint-placeholder-val="{{ false }}">
+            <p style="margin: 8px 0 0; text-align: center; font-size: 15px; font-weight: 600; color: #248A3D">This month’s bill is fully covered.</p>
+          </sc-if>
+
+          <p style="margin: 20px 0 10px; font-size: 13px; font-weight: 600; color: #5E5E63; letter-spacing: .2px">THIS MONTH</p>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+            <div style="text-align: center; background: #F2F2F7; border-radius: 14px; padding: 12px 4px"><div style="font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums">{{cur.savedText}}</div><div style="font-size: 13px; color: #5E5E63; margin-top: 2px">Saved</div></div>
+            <div style="text-align: center; background: #F2F2F7; border-radius: 14px; padding: 12px 4px"><div style="font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums">{{cur.leftText}}</div><div style="font-size: 13px; color: #5E5E63; margin-top: 2px">Remaining</div></div>
+            <div style="text-align: center; background: #F2F2F7; border-radius: 14px; padding: 12px 4px"><div style="font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums">{{cur.amountText}}</div><div style="font-size: 13px; color: #5E5E63; margin-top: 2px">Total</div></div>
+          </div>
+
+          <p style="margin: 18px 0 10px; font-size: 13px; font-weight: 600; color: #5E5E63; letter-spacing: .2px">{{cur.dueText}}</p>
+          <sc-if value="{{cur.hasPlan}}" hint-placeholder-val="{{ true }}">
+            <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+              <div style="text-align: center; background: #F2F2F7; border-radius: 14px; padding: 12px 4px"><div style="font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums">{{cur.daily}}</div><div style="font-size: 13px; color: #5E5E63; margin-top: 2px">Per day</div></div>
+              <div style="text-align: center; background: #F2F2F7; border-radius: 14px; padding: 12px 4px"><div style="font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums">{{cur.weekly}}</div><div style="font-size: 13px; color: #5E5E63; margin-top: 2px">Per week</div></div>
+              <div style="text-align: center; background: #F2F2F7; border-radius: 14px; padding: 12px 4px"><div style="font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums">{{cur.monthly}}</div><div style="font-size: 13px; color: #5E5E63; margin-top: 2px">Monthly bill</div></div>
+            </div>
+          </sc-if>
+          <sc-if value="{{cur.planNote}}" hint-placeholder-val="{{ false }}">
+            <p style="margin: 0; padding: 14px 16px; background: #F7F7FA; border-radius: 18px; font-size: 15px; color: #5E5E63">{{cur.planNote}}</p>
+          </sc-if>
+
+          <sc-if value="{{cur.desc}}" hint-placeholder-val="{{ true }}">
+            <p style="margin: 18px 0 8px; font-size: 13px; font-weight: 600; color: #5E5E63; letter-spacing: .2px">DESCRIPTION</p>
+            <p style="margin: 0; font-size: 17px; line-height: 1.4">{{cur.desc}}</p>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isTx}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 15px; margin-top: 15px">
+          <sc-for list="{{txs}}" as="t" hint-placeholder-count="4">
+            <div style="position: relative; border-radius: 22px; overflow: hidden; animation: rise .3s cubic-bezier(.2,.9,.25,1) {{t.delay}} both">
+              <div style="position: absolute; top: 0; right: 0; bottom: 0; width: 160px; display: flex">
+                <button type="button" onClick="{{t.edit}}" tabindex="-1" style="flex: 1; border: 0; background: #248A3D; color: #fff; font: 600 15px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16Z M13.5 6.5l4 4"></path></svg>Edit</button>
+                <button type="button" onClick="{{t.del}}" tabindex="-1" style="flex: 1; border: 0; background: #D70015; color: #fff; font: 600 15px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16 M9.5 7V4.5h5V7 M6 7l1 12.5A1.5 1.5 0 0 0 8.5 21h7a1.5 1.5 0 0 0 1.5-1.5L18 7 M10 11v6 M14 11v6"></path></svg>Delete</button>
+              </div>
+              <div class="swipe" role="button" tabindex="0" aria-label="Edit transaction from {{t.dateText}}" onPointerDown="{{t.down}}" onPointerMove="{{t.move}}" onPointerUp="{{t.up}}" onPointerCancel="{{t.up}}" onClick="{{t.tap}}" onKeyDown="{{t.key}}" style="position: relative; background: #fff; padding: 14px 16px; display: flex; align-items: center; gap: 14px; cursor: pointer; touch-action: pan-y; user-select: none; transform: translateX({{t.dx}}px); transition: {{t.trans}}">
+                <span style="width: 42px; height: 42px; border-radius: 12px; background: {{t.tileBg}}; color: {{t.tileFg}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{t.arrow}}"></path></svg></span>
+                <span style="flex-grow: 1; min-width: 0">
+                  <span style="display: block; font-size: 17px; font-weight: 600">{{t.dateText}}</span>
+                  <span style="display: block; font-size: 14px; color: #5E5E63; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{t.desc}}</span>
+                </span>
+                <span style="text-align: right; flex-shrink: 0">
+                  <span style="display: block; font-size: 17px; font-weight: 600; color: {{t.amtColor}}; font-variant-numeric: tabular-nums">{{t.amtText}}</span>
+                  <span style="display: block; font-size: 13px; color: #5E5E63; margin-top: 2px">{{t.type}}</span>
+                </span>
+              </div>
+            </div>
+          </sc-for>
+          <sc-if value="{{noTx}}" hint-placeholder-val="{{ false }}">
+            <p style="margin: 30px 0 0; text-align: center; color: #5E5E63; font-size: 15px">No transactions yet. Make your first deposit below.</p>
+          </sc-if>
+          <p style="margin: 6px 0 0; text-align: center; font-size: 13px; color: #6C6C70">Swipe left on a transaction to edit or delete it</p>
+        </div>
+      </sc-if>
+    </div>
+
+    <div class="glass" style="position: absolute; left: 15px; right: 15px; bottom: 15px; padding: 6px; border-radius: 999px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+      <button type="button" class="press" onClick="{{openWithdraw}}" style="height: 52px; border: 0; border-radius: 999px; background: rgba(120,120,128,.12); color: {{accent}}; font: 600 17px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"></path></svg>Withdraw</button>
+      <button type="button" class="press" onClick="{{openDeposit}}" style="height: 54px; width: 100%; box-sizing: border-box; border: 0; border-radius: 999px; background: {{accent}}; color: #fff; display: flex; align-items: center; justify-content: center; gap: 10px; font: 600 17px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif; letter-spacing: -0.2px; text-decoration: none; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -1px 0 rgba(0,0,0,.15), 0 8px 20px rgba(165,0,0,.28); height: 52px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7 7 17M15 17H7V9"></path></svg>Deposit</button>
+    </div>
+  <div style="position: absolute; top: 0; left: 0; right: 0; box-sizing: border-box; height: 104px; padding: 50px 15px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: rgba(242,242,247,.72); -webkit-backdrop-filter: blur(16px) saturate(180%); backdrop-filter: blur(16px) saturate(180%); -webkit-mask-image: linear-gradient(#000 calc(100% - 14px), transparent); mask-image: linear-gradient(#000 calc(100% - 14px), transparent)">
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: -24px; height: 24px; pointer-events: none; background: linear-gradient(rgba(242,242,247,.85), rgba(242,242,247,0)); opacity: {{barTitleOp}}; transition: opacity .25s ease"></div>
+        <button type="button" class="glass press" onClick="{{back}}" aria-label="Back" style="width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #1C1C1E; cursor: pointer; padding: 0"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"></path></svg></button>
+        <h1 style="margin: 0; flex-grow: 1; text-align: center; font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{cur.name}}</h1>
+        <button type="button" class="glass press" onClick="{{editCurrent}}" style="height: 44px; padding: 0 18px; border-radius: 999px; font: 600 16px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif; color: {{accent}}; cursor: pointer">Edit</button>
+  </div>
+  </sc-if>
+
+
+  <sc-if value="{{isList}}" hint-placeholder-val="{{ true }}">
+  <div style="position: absolute; left: 15px; right: 15px; bottom: 15px; transform: {{tabT}}; transform-origin: center bottom; transition: transform .5s cubic-bezier(.3,1.3,.5,1)">
+    <div aria-hidden="true" style="position: absolute; z-index: -1; left: -15px; right: -15px; bottom: -15px; height: 120px; pointer-events: none; background: linear-gradient(rgba(242,242,247,0), rgba(242,242,247,.92) 70%)"></div>
+    <nav aria-label="Main" class="glass" style="height: 64px; box-sizing: border-box; border-radius: 999px; padding: 5px; display: flex; gap: 2px"><a href="Home.dc.html" class="tab" aria-current="page" style="flex: 1; height: 54px; border-radius: 999px; background: rgba(165,0,0,.10); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: {{accent}}; font: 600 10px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif; text-decoration: none"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11.1 2.8a1.4 1.4 0 0 1 1.8 0l8.2 7a1.5 1.5 0 0 1-1 2.7H19V20a1.5 1.5 0 0 1-1.5 1.5H15v-5.5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5.5H6.5A1.5 1.5 0 0 1 5 20v-7.5h-1.1a1.5 1.5 0 0 1-1-2.7Z"></path></svg><span style="opacity: {{tabLabelOp}}; transition: opacity .25s ease">Home</span></a><a href="Wallet.dc.html" class="tab" style="flex: 1; height: 54px; border-radius: 999px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #3A3A3C; font: 600 10px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif; text-decoration: none"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V5.5A1.5 1.5 0 0 0 17.5 4H6a3 3 0 0 0-3 3"></path><rect x="3" y="7" width="18" height="13" rx="3"></rect><path d="M21 11.5h-4a2 2 0 0 0 0 4h4"></path></svg><span style="opacity: {{tabLabelOp}}; transition: opacity .25s ease">Wallet</span></a><a href="Notifications.dc.html" class="tab" style="flex: 1; height: 54px; border-radius: 999px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #3A3A3C; font: 600 10px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif; text-decoration: none"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15.5V11a6 6 0 0 0-12 0v4.5L4.5 18h15Z"></path><path d="M9.8 21a2.4 2.4 0 0 0 4.4 0"></path></svg><span style="opacity: {{tabLabelOp}}; transition: opacity .25s ease">Alerts</span></a><a href="Profile.dc.html" class="tab" style="flex: 1; height: 54px; border-radius: 999px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #3A3A3C; font: 600 10px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif; text-decoration: none"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"></circle><circle cx="12" cy="10" r="3.2"></circle><path d="M6.3 18.7a7 7 0 0 1 11.4 0"></path></svg><span style="opacity: {{tabLabelOp}}; transition: opacity .25s ease">Profile</span></a></nav>
+  </div>
+  </sc-if>
+
+  <!-- ================= SHEET ================= -->
+  <sc-if value="{{sheetOpen}}" hint-placeholder-val="{{ false }}">
+    <button type="button" aria-label="Close" onClick="{{closeSheet}}" style="position: absolute; inset: 0; border: 0; padding: 0; background: rgba(0,0,0,.25); cursor: default; animation: fade .25s ease both"></button>
+    <div role="dialog" aria-modal="true" aria-label="{{sheetTitle}}" style="position: absolute; left: 8px; right: 8px; bottom: 8px; max-height: 840px; overflow-y: auto; box-sizing: border-box; padding: 8px 15px 20px; border-radius: 38px; background: rgba(246,246,250,.86); -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%); box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 -10px 40px rgba(0,0,0,.2); animation: sheetUp .5s cubic-bezier(.25,1.15,.4,1) backwards; transform: translateY({{sheetDy}}); transition: {{sheetTrans}}">
+      <div class="grab" role="presentation" onPointerDown="{{grabDown}}" onPointerMove="{{grabMove}}" onPointerUp="{{grabUp}}" onPointerCancel="{{grabUp}}" style="margin: -8px -15px 0; padding: 8px 0 12px"><div style="width: 36px; height: 5px; border-radius: 999px; background: rgba(60,60,67,.3); margin: 0 auto"></div></div>
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><button type="button" class="glass press" onClick="{{closeSheet}}" aria-label="Cancel" style="width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; color: #1C1C1E; flex-shrink: 0"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 3l10 10M13 3 3 13"></path></svg></button><h2 style="margin: 0; flex-grow: 1; text-align: center; font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{sheetTitle}}</h2><button type="button" class="press" onClick="{{saveSheet}}" aria-label="Save" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: {{accent}}; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; flex-shrink: 0; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 6px 14px rgba(165,0,0,.3)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5 6.5 12 13 4.5"></path></svg></button></div>
+      <div style="height: 16px"></div>
+      <div style="background: #fff; border-radius: 26px; overflow: hidden; animation: {{shake}}">
+        <sc-if value="{{showName}}" hint-placeholder-val="{{ false }}"><label class="row" style="display: flex; align-items: center; gap: 12px; padding: 0 16px; min-height: 52px"><span style="font-size: 17px; flex-shrink: 0">Name</span><input class="field" type="text" placeholder="Required" value="{{f.name}}" onChange="{{setName}}"></label></sc-if>
+        <sc-if value="{{showAmount}}" hint-placeholder-val="{{ true }}"><label class="row" style="display: flex; align-items: center; gap: 12px; padding: 0 16px; min-height: 52px"><span style="font-size: 17px; flex-shrink: 0">{{amountLabel}}</span><input class="field" type="text" inputmode="decimal" placeholder="$0.00" value="{{f.amount}}" onChange="{{setAmount}}" style="font-weight: 600"></label></sc-if>
+        <sc-if value="{{showAccount}}" hint-placeholder-val="{{ true }}"><label class="row" style="display: flex; align-items: center; gap: 12px; padding: 0 16px; min-height: 52px"><span style="font-size: 17px; flex-shrink: 0">{{accountLabel}}</span><select class="field" value="{{f.account}}" onChange="{{setAccount}}" style="color: {{accent}}"><sc-for list="{{accountOptions}}" as="o" hint-placeholder-count="2"><option value="{{o.id}}">{{o.name}}</option></sc-for></select><svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="{{accent}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-left: -6px"><path d="m4 6 4-4 4 4M4 10l4 4 4-4"></path></svg></label></sc-if>
+        <sc-if value="{{showDate}}" hint-placeholder-val="{{ true }}"><label class="row" style="display: flex; align-items: center; gap: 12px; padding: 0 16px; min-height: 52px"><span style="font-size: 17px; flex-shrink: 0">{{dateLabel}}</span><button type="button" class="date-btn" onClick="{{dpOpen_date}}"><span class="date-pill">{{dpText_date}}</span></button></label></sc-if>
+      </div>
+      <sc-if value="{{showDesc}}" hint-placeholder-val="{{ true }}">
+        <div style="margin-top: 15px; background: #fff; border-radius: 26px; padding: 0 16px"><label style="display: block"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Description</span><textarea class="field" placeholder="Description (optional)" value="{{f.desc}}" onChange="{{setDesc}}" style="width: 100%"></textarea></label></div>
+      </sc-if>
+      <sc-if value="{{balanceNote}}" hint-placeholder-val="{{ false }}">
+        <p style="margin: 10px 16px 0; font-size: 13px; color: #5E5E63">{{balanceNote}}</p>
+      </sc-if>
+      <sc-if value="{{err}}" hint-placeholder-val="{{ false }}">
+        <p role="alert" style="margin: 8px 16px 0; font-size: 13px; color: #D70015; animation: errIn .25s ease both">{{err}}</p>
+      </sc-if>
+      <button type="button" class="press" onClick="{{saveSheet}}" style="margin-top: 20px; height: 54px; width: 100%; border: 0; border-radius: 999px; background: {{accent}}; color: #fff; font: 600 17px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -1px 0 rgba(0,0,0,.15), 0 8px 20px rgba(165,0,0,.28)">{{sheetCta}}</button>
+    </div>
+  </sc-if>
+
+  <!-- ================= ALERT ================= -->
+  <sc-if value="{{alertOpen}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: rgba(0,0,0,.3); animation: fade .2s ease both"></div>
+    <div role="alertdialog" aria-modal="true" aria-label="{{alertTitle}}" style="position: absolute; left: 50%; top: 50%; width: 310px; margin-left: -155px; margin-top: -150px; box-sizing: border-box; padding: 24px 18px 16px; border-radius: 34px; background: rgba(250,250,252,.92); -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%); box-shadow: inset 0 1px 0 #fff, 0 20px 50px rgba(0,0,0,.25); text-align: center; animation: alertIn .35s cubic-bezier(.3,1.3,.5,1) both">
+      <h2 style="margin: 0; font-size: 18px; font-weight: 700; line-height: 1.3">{{alertTitle}}</h2>
+      <p style="margin: 8px 0 0; font-size: 15px; line-height: 1.4; color: #3A3A3C">{{alertMsg}}</p>
+      <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 15px">
+        <button type="button" class="press" onClick="{{alertSafe}}" style="height: 54px; width: 100%; box-sizing: border-box; border: 0; border-radius: 999px; background: {{accent}}; color: #fff; display: flex; align-items: center; justify-content: center; gap: 10px; font: 600 17px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif; letter-spacing: -0.2px; text-decoration: none; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -1px 0 rgba(0,0,0,.15), 0 8px 20px rgba(165,0,0,.28); height: 50px">{{alertSafeLabel}}</button>
+        <button type="button" class="press soft" onClick="{{alertDanger}}" style="height: 50px; border: 0; border-radius: 999px; background: rgba(120,120,128,.12); color: #D70015; font: 600 17px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif; cursor: pointer">{{alertDangerLabel}}</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- ================= TOAST ================= -->
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; top: 12px; left: 0; right: 0; display: flex; justify-content: center; pointer-events: none"><div role="status" class="glass" style="pointer-events: auto; max-width: 380px; box-sizing: border-box; padding: 8px 8px 8px 18px; min-height: 48px; border-radius: 999px; display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 600; white-space: nowrap; animation: slideDown .45s cubic-bezier(.3,1.4,.5,1) both">
+      <span style="overflow: hidden; text-overflow: ellipsis">{{toast}}</span>
+      <sc-if value="{{canUndo}}" hint-placeholder-val="{{ false }}">
+        <button type="button" class="press" onClick="{{undo}}" style="height: 34px; padding: 0 14px; border-radius: 999px; border: 0; background: {{accent}}; color: #fff; font: 600 14px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif; cursor: pointer">Undo</button>
+      </sc-if>
+      <sc-if value="{{noUndo}}" hint-placeholder-val="{{ true }}"><span style="width: 8px"></span></sc-if>
+    </div></div>
+  </sc-if>
+  <sc-if value="{{dpOpen}}" hint-placeholder-val="{{ false }}">
+    <button type="button" aria-label="Close calendar" onClick="{{dpClose}}" style="position: absolute; inset: 0; border: 0; padding: 0; background: rgba(0,0,0,.12); cursor: default; animation: fade .2s ease both"></button>
+    <div role="dialog" aria-modal="true" aria-label="Choose a date" style="position: absolute; left: 50%; top: 50%; width: 352px; margin-left: -176px; margin-top: -200px; box-sizing: border-box; padding: 15px 15px 12px; border-radius: 30px; background: rgba(250,250,252,.88); -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%); box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 20px 50px rgba(0,0,0,.22); transform-origin: center; animation: menuIn .38s cubic-bezier(.3,1.35,.5,1) both">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 2px 0 6px">
+        <span style="font-size: 17px; font-weight: 600; color: #1C1C1E">{{dpMonthLabel}}</span>
+        <span style="display: flex; gap: 6px">
+          <button type="button" class="press" onClick="{{dpPrev}}" aria-label="Previous month" style="width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(118,118,128,.12); color: {{accent}}; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m10 3-5 5 5 5"></path></svg></button>
+          <button type="button" class="press" onClick="{{dpNext}}" aria-label="Next month" style="width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(118,118,128,.12); color: {{accent}}; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3 5 5-5 5"></path></svg></button>
+        </span>
+      </div>
+      <div aria-hidden="true" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-top: 12px; text-align: center; font-size: 13px; font-weight: 600; color: #8A8A8E; letter-spacing: .3px">
+        <span>SUN</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span>
+      </div>
+      <div role="grid" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 2px; margin-top: 6px">
+        <sc-for list="{{dpDays}}" as="d" hint-placeholder-count="35">
+          <button type="button" class="dp-day" onClick="{{d.pick}}" aria-label="{{d.aria}}" aria-pressed="{{d.on}}" tabindex="{{d.tab}}" style="justify-self: center; width: 42px; height: 42px; border: 0; border-radius: 50%; background: {{d.bg}}; color: {{d.color}}; font: {{d.weight}} 19px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif; font-variant-numeric: tabular-nums; cursor: pointer; padding: 0; visibility: {{d.vis}}">{{d.label}}</button>
+        </sc-for>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding: 0 4px">
+        <button type="button" class="text-link" onClick="{{dpToday}}" style="border: 0; background: none; font: 600 15px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif; color: {{accent}}; cursor: pointer; min-height: 40px; padding: 0">Today</button>
+        <button type="button" class="press" onClick="{{dpClose}}" style="height: 40px; padding: 0 20px; border: 0; border-radius: 999px; background: {{accent}}; color: #fff; font: 600 15px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif; cursor: pointer">Done</button>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#A50000","options":["#A50000","#C62828","#1F4FD1","#111111"]},"start":{"editor":"enum","default":"cats","options":["cats","items","add","detail","transactions","deposit","withdraw","edit"]},"$preview":{"width":414,"height":896}}'>
+const TODAY = '2026-11-02';
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const ICONS = { bulb: '💡', house: '🏠', basket: '🛒', meal: '🍔', lunch: '🍱', dining: '🍽️', bottle: '🧴', bolt: '⚡', drop: '💧', flame: '🔥', trash: '🗑️', wifi: '🌐', fuel: '⛽', card: '💳' };
+const ICON_LABELS = { lunch: 'Lunch', dining: 'Dining', bulb: 'Light bulb', house: 'House', basket: 'Groceries', meal: 'Meal', bottle: 'Skincare', bolt: 'Electricity', drop: 'Water', flame: 'Cooking gas', trash: 'Trash', wifi: 'Internet', fuel: 'Fuel', card: 'Card' };
+const COLORS = [['#F0559A','Pink'],['#D9A23A','Sand'],['#9B33F5','Purple'],['#A50000','Red'],['#1D3557','Navy'],['#2F7BF6','Blue'],['#2FA84F','Green']];
+const SWIPE_W = 160;
+const ARROW_IN = 'M12 5v14M6 13l6 6 6-6';
+const ARROW_OUT = 'M12 19V5M6 11l6-6 6 6';
+
+function money(n) {
+  const neg = n < 0; const v = Math.abs(Math.round(n * 100) / 100);
+  const s = v.toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 });
+  return (neg ? '-$' : '$') + s;
+}
+function fmtDate(iso) {
+  if (!iso) return '';
+  const [y, m, d] = iso.split('-').map(Number);
+  return String(d).padStart(2, '0') + ' ' + MONTHS[m - 1] + ', ' + y;
+}
+function ordinal(n) { const s = ['th','st','nd','rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
+function iso(dt) { return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0'); }
+function nextDue(day) {
+  const t = new Date(TODAY + 'T00:00:00');
+  let d = new Date(t.getFullYear(), t.getMonth(), day);
+  if (d < t) d = new Date(t.getFullYear(), t.getMonth() + 1, day);
+  return iso(d);
+}
+function days(a, b) { return Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000); }
+function num(v) { const n = parseFloat(String(v).replace(/[^0-9.]/g, '')); return isFinite(n) ? n : 0; }
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const cats = [
+      { id: 'util', name: 'Utilities', icon: 'bulb', color: '#E0A800' },
+      { id: 'rent', name: 'Rent', icon: 'house', color: '#2F7BF6' },
+      { id: 'groc', name: 'Groceries', icon: 'basket', color: '#2FA84F' },
+      { id: 'meal', name: 'Meals', icon: 'meal', color: '#1D3557' },
+      { id: 'skin', name: 'Skincare', icon: 'bottle', color: '#C42BC4' }
+    ];
+    const items = [
+      { id: 'elec', cat: 'util', name: 'Electricity', amount: 120, saved: 36, icon: 'bolt', color: '#E0A800', due: 1, desc: 'Electricity bill, due on the 1st of every month.' },
+      { id: 'water', cat: 'util', name: 'Water', amount: 60, saved: 36, icon: 'drop', color: '#2F7BF6', due: 5, desc: 'City water bill.' },
+      { id: 'cgas', cat: 'util', name: 'Cooking gas', amount: 300, saved: 120, icon: 'flame', color: '#9B33F5', due: 10, desc: 'Gas cylinder refills for the kitchen.' },
+      { id: 'trash', cat: 'util', name: 'Trash', amount: 12, saved: 2.4, icon: 'trash', color: '#D9A23A', due: 15, desc: 'Garbage collection fee.' },
+      { id: 'net', cat: 'util', name: 'Internet service', amount: 180, saved: 90, icon: 'wifi', color: '#1D3557', due: 20, desc: 'Home fiber internet plan.' },
+      { id: 'gas', cat: 'util', name: 'Gas', amount: 120, saved: 0, icon: 'fuel', color: '#2FA84F', due: 25, desc: 'Fuel for the car.' },
+      { id: 'rent1', cat: 'rent', name: 'House rent', amount: 100, saved: 60, icon: 'house', color: '#2F7BF6', due: 1, desc: 'Rental house monthly fee.' },
+      { id: 'groc1', cat: 'groc', name: 'Weekly groceries', amount: 200, saved: 80, icon: 'basket', color: '#2FA84F', due: 1, desc: 'Food and household shopping.' },
+      { id: 'meal1', cat: 'meal', name: 'Lunch at work', amount: 100, saved: 30, icon: 'lunch', color: '#1D3557', due: 1, desc: 'Weekday lunches.' },
+      { id: 'meal2', cat: 'meal', name: 'Dining out', amount: 50, saved: 20, icon: 'dining', color: '#9B33F5', due: 1, desc: 'Dinners with friends.' },
+      { id: 'skin1', cat: 'skin', name: 'Skincare products', amount: 50, saved: 40, icon: 'bottle', color: '#C42BC4', due: 18, desc: 'Cleanser, moisturizer and sunscreen.' }
+    ];
+    const listed = [
+      ['rent1', '2026-06-01', -100, 'Rental house monthly fee'],
+      ['elec', '2026-05-28', -120, 'Electricity monthly fee'],
+      ['gas', '2026-05-26', -40, 'Gas monthly fee'],
+      ['cgas', '2026-05-24', -5, 'Cooking gas monthly fee'],
+      ['net', '2026-05-21', -15, 'Internet service monthly fee'],
+      ['groc1', '2026-05-20', -200, 'Groceries monthly fee'],
+      ['skin1', '2026-05-18', -50, 'Skincare monthly fee'],
+      ['trash', '2026-05-17', -1, 'Trash monthly fee']
+    ];
+    let n = 0;
+    const txs = listed.map(([g, date, amount, desc]) => ({ id: 't' + (n++), goalId: g, date, amount, desc }));
+    items.forEach((it) => {
+      const sum = txs.filter((t) => t.goalId === it.id).reduce((a, t) => a + t.amount, 0);
+      txs.push({ id: 't' + (n++), goalId: it.id, date: '2026-05-01', amount: Math.round((it.saved - sum) * 100) / 100, desc: 'Starting balance' });
+      delete it.saved;
+    });
+    const start = props.start || 'cats';
+    const screen = { cats: 'cats', items: 'items', add: 'add', edit: 'items' }[start] || 'detail';
+    this.state = {
+      cats, items, txs, catId: 'util', curId: 'elec', screen, prev: 'items',
+      tab: start === 'transactions' ? 'tx' : 'overview',
+      sheet: null, alert: null, alertTarget: null,
+      f: this.blankForm('util'), attempts: 0, err: '',
+      editing: false, openKey: null, dragKey: null, dragDx: 0,
+      shown: screen !== 'detail', toast: '', undoData: null, fresh: null
+    };
+    this.startMode = start;
+  }
+  blankForm(cat) { return { name: '', amount: '', desc: '', color: '#2F7BF6', icon: 'bolt', cat: cat || 'util', account: 'elec', date: nextDue(1) }; }
+  componentDidMount() {
+    const s = this.startMode;
+    if (s === 'detail' || s === 'transactions' || s === 'deposit' || s === 'withdraw') this.revealGauge();
+    if (s === 'deposit') this.openSheet('deposit');
+    if (s === 'withdraw') this.openSheet('withdraw');
+    if (s === 'edit') this.openEditItem('elec');
+  }
+  componentWillUnmount() { clearTimeout(this.tt); clearTimeout(this.gt); }
+  revealGauge() { this.setState({ shown: false }); clearTimeout(this.gt); this.gt = setTimeout(() => this.setState({ shown: true }), 80); }
+  saved(id, txs) { return Math.round((txs || this.state.txs).filter((t) => t.goalId === id).reduce((a, t) => a + t.amount, 0) * 100) / 100; }
+  item(id) { return this.state.items.find((x) => x.id === id); }
+  cat(id) { return this.state.cats.find((x) => x.id === id); }
+  catTotals(cid) {
+    const its = this.state.items.filter((x) => x.cat === cid);
+    return { amount: its.reduce((a, x) => a + x.amount, 0), saved: its.reduce((a, x) => a + Math.max(0, this.saved(x.id)), 0), count: its.length };
+  }
+  showToast(msg, undoData) {
+    clearTimeout(this.tt);
+    this.setState({ toast: msg, undoData: undoData || null });
+    this.tt = setTimeout(() => this.setState({ toast: '', undoData: null }), undoData ? 4500 : 2600);
+  }
+  openDetail(id) { this.setState({ curId: id, screen: 'detail', tab: 'overview', openKey: null, editing: false }); this.revealGauge(); }
+  openSheet(kind, extra) {
+    const base = { ...this.blankForm(this.state.catId), account: this.state.curId, date: TODAY };
+    this.setState({ sheet: kind, alert: null, err: '', f: { ...base, ...(extra || {}) }, openKey: null });
+  }
+  openEditItem(id) {
+    const it = this.item(id);
+    this.setState({ alertTarget: id });
+    this.openSheet('editItem', { name: it.name, amount: String(it.amount), date: nextDue(it.due), desc: it.desc });
+  }
+  openEditCat(id) { const c = this.cat(id); this.setState({ alertTarget: id }); this.openSheet('editCat', { name: c.name }); }
+  openEditTx(t) { this.setState({ alertTarget: t.id }); this.openSheet('editTx', { amount: String(Math.abs(t.amount)), date: t.date, desc: t.desc, account: t.goalId }); }
+  fail(msg) { this.setState({ err: msg, attempts: this.state.attempts + 1 }); }
+  saveSheet() {
+    const s = this.state; const f = s.f; const amt = num(f.amount);
+    if (s.sheet === 'editCat') {
+      if (!f.name.trim()) return this.fail('Give this main expense a name.');
+      this.setState({ cats: s.cats.map((c) => c.id === s.alertTarget ? { ...c, name: f.name.trim() } : c), sheet: null });
+      return this.showToast('Main expense renamed');
+    }
+    if (!(amt > 0)) return this.fail('Enter an amount greater than $0.');
+    if (!f.date) return this.fail('Choose a date.');
+    if (s.sheet === 'deposit' || s.sheet === 'withdraw') {
+      const it = this.item(f.account); const bal = this.saved(f.account);
+      if (s.sheet === 'withdraw' && amt > bal) return this.fail('You only have ' + money(bal) + ' set aside for ' + it.name + '.');
+      const sign = s.sheet === 'deposit' ? 1 : -1;
+      const tx = { id: 't' + Date.now(), goalId: f.account, date: f.date, amount: sign * amt, desc: f.desc.trim() || (sign > 0 ? 'Set aside for ' : 'Paid ') + it.name };
+      this.setState({ txs: [tx, ...s.txs], sheet: null, fresh: tx.id });
+      return this.showToast((sign > 0 ? 'Added ' + money(amt) + ' to ' : 'Paid ' + money(amt) + ' from ') + it.name);
+    }
+    if (s.sheet === 'editItem') {
+      if (!f.name.trim()) return this.fail('Give this expense a name.');
+      const due = Number(f.date.split('-')[2]);
+      this.setState({ items: s.items.map((x) => x.id === s.alertTarget ? { ...x, name: f.name.trim(), amount: amt, due, desc: f.desc.trim() } : x), sheet: null });
+      return this.showToast('Expense updated');
+    }
+    if (s.sheet === 'editTx') {
+      const old = s.txs.find((t) => t.id === s.alertTarget);
+      this.setState({ txs: s.txs.map((t) => t.id === s.alertTarget ? { ...t, amount: (old.amount < 0 ? -1 : 1) * amt, date: f.date, desc: f.desc.trim() || t.desc } : t), sheet: null });
+      this.showToast('Transaction updated');
+    }
+  }
+  saveItem() {
+    const s = this.state; const f = s.f; const amt = num(f.amount);
+    if (!f.name.trim()) return this.fail('Give this expense a name.');
+    if (!(amt > 0)) return this.fail('Enter a monthly amount greater than $0.');
+    if (!f.date) return this.fail('Choose the next due date.');
+    const it = { id: 'i' + Date.now(), cat: f.cat, name: f.name.trim(), amount: amt, icon: f.icon, color: f.color, due: Number(f.date.split('-')[2]), desc: f.desc.trim() };
+    this.setState({ items: [it, ...s.items], screen: 'items', catId: f.cat, fresh: it.id, err: '' });
+    this.showToast('“' + it.name + '” added to ' + this.cat(f.cat).name);
+  }
+  swipe(key, onTap) {
+    const W = SWIPE_W;
+    return {
+      down: (e) => { this.drag = { key, x: e.clientX, base: this.state.openKey === key ? -W : 0, moved: false }; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {} },
+      move: (e) => {
+        const d = this.drag; if (!d || d.key !== key) return;
+        const dx = e.clientX - d.x;
+        if (!d.moved && Math.abs(dx) < 6) return;
+        d.moved = true;
+        this.setState({ dragKey: key, dragDx: Math.max(-W - 24, Math.min(0, d.base + dx)) });
+      },
+      up: () => {
+        const d = this.drag; if (!d || d.key !== key) return;
+        this.drag = null;
+        if (d.moved) { this.suppress = true; setTimeout(() => { this.suppress = false; }, 60); this.setState({ dragKey: null, openKey: this.state.dragDx < -W / 2 ? key : null }); }
+      },
+      tap: () => { if (this.suppress) return; if (this.state.openKey) { this.setState({ openKey: null }); return; } onTap(); },
+      key: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onTap(); } },
+      dx: this.state.dragKey === key ? this.state.dragDx : (this.state.openKey === key ? -W : 0),
+      trans: this.state.dragKey === key ? 'none' : 'transform .45s cubic-bezier(.3,1.25,.5,1)'
+    };
+  }
+  __dp() {
+    const s = this.state; const TODAY_ISO = '2026-11-02';
+    const ML = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const MS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const iso = (y, m, d) => y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+    const fmt = (v) => { const [y, m, d] = v.split('-').map(Number); return MS[m - 1] + ' ' + d + ', ' + y; };
+    const keys = [
+      { k: 'date', get: () => this.state.f.date, set: (v) => this.setState({ f: { ...this.state.f, date: v }, err: '' }) }
+    ];
+    const out = {};
+    keys.forEach((o) => {
+      const v = o.get();
+      out['dpText_' + o.k] = v ? fmt(v) : 'Select';
+      out['dpOpen_' + o.k] = () => { const [y, m] = (v || TODAY_ISO).split('-').map(Number); this.setState({ dp: { k: o.k, y, m: m - 1 } }); };
+    });
+    const dp = s.dp;
+    out.dpOpen = !!dp;
+    out.dpClose = () => this.setState({ dp: null });
+    out.dpDays = []; out.dpMonthLabel = ''; out.dpPrev = () => {}; out.dpNext = () => {}; out.dpToday = () => {};
+    if (dp) {
+      const o = keys.find((x) => x.k === dp.k) || keys[0];
+      const sel = o.get();
+      const first = new Date(dp.y, dp.m, 1).getDay();
+      const n = new Date(dp.y, dp.m + 1, 0).getDate();
+      const days = [];
+      for (let i = 0; i < first; i++) days.push({ label: '', vis: 'hidden', tab: '-1', on: false, aria: '', bg: 'transparent', color: 'transparent', weight: 400, pick: () => {} });
+      for (let d = 1; d <= n; d++) {
+        const v = iso(dp.y, dp.m, d); const on = v === sel; const today = v === TODAY_ISO;
+        days.push({ label: d, vis: 'visible', tab: '0', on, aria: ML[dp.m] + ' ' + d + ', ' + dp.y + (today ? ', today' : ''),
+          bg: on ? (this.props.accent ?? '#A50000') : 'transparent', color: on ? '#fff' : (today ? (this.props.accent ?? '#A50000') : '#1C1C1E'), weight: on || today ? 600 : 400,
+          pick: () => { o.set(v); clearTimeout(this.__dpt); this.__dpt = setTimeout(() => this.setState({ dp: null }), 180); } });
+      }
+      out.dpDays = days;
+      out.dpMonthLabel = ML[dp.m] + ' ' + dp.y;
+      out.dpPrev = () => this.setState({ dp: { ...dp, m: dp.m === 0 ? 11 : dp.m - 1, y: dp.m === 0 ? dp.y - 1 : dp.y } });
+      out.dpNext = () => this.setState({ dp: { ...dp, m: dp.m === 11 ? 0 : dp.m + 1, y: dp.m === 11 ? dp.y + 1 : dp.y } });
+      out.dpToday = () => { o.set(TODAY_ISO); this.setState({ dp: { ...dp, y: 2026, m: 10 } }); };
+    }
+    return out;
+  }
+  renderVals() {
+    const __sc = { onScroll: (e) => { const y = e.currentTarget.scrollTop; const last = this.__lastY || 0; this.__lastY = y; const v = y > 36; let mini = !!this.state.tabMini; if (y > 120 && y > last + 4) mini = true; else if (y < last - 4 || y < 60) mini = false; if (v !== !!this.state.scrolled || mini !== !!this.state.tabMini) this.setState({ scrolled: v, tabMini: mini }); }, barTitleOp: this.state.scrolled ? 1 : 0, barLine: this.state.scrolled ? 'rgba(60,60,67,.16)' : 'transparent', tabT: this.state.tabMini ? 'translateY(10px) scale(.84)' : 'none', tabLabelOp: this.state.tabMini ? 0 : 1, sheetDy: (this.state.sheetDy || 0) + 'px', sheetTrans: this.state.sheetDragging ? 'none' : 'transform .45s cubic-bezier(.3,1.2,.5,1)', grabDown: (e) => { this.__sd = { y: e.clientY }; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {} this.setState({ sheetDragging: true }); }, grabMove: (e) => { if (!this.__sd) return; const dy = e.clientY - this.__sd.y; this.setState({ sheetDy: dy > 0 ? dy : dy / 4 }); }, grabUp: () => { if (!this.__sd) return; this.__sd = null; if ((this.state.sheetDy || 0) > 110 && !this.state.paying) { this.setState({ sheetDragging: false, sheetDy: 900 }); clearTimeout(this.__sdt); this.__sdt = setTimeout(() => this.setState({ sheet: null, sheetDy: 0, err: '' }), 280); } else this.setState({ sheetDragging: false, sheetDy: 0 }); } };
+    
+    const s = this.state;
+    const accent = this.props.accent ?? '#A50000';
+    const setF = (k) => (e) => this.setState({ f: { ...this.state.f, [k]: e.target.value }, err: '' });
+    const isCats = s.screen === 'cats', isItems = s.screen === 'items';
+    const curCat = this.cat(s.catId) || s.cats[0] || { id: '', name: '' };
+
+    let rows, listTitle, listSub, progressLabel, totA, totS;
+    if (isCats) {
+      totA = 0; totS = 0;
+      rows = s.cats.map((c, i) => {
+        const t = this.catTotals(c.id); totA += t.amount; totS += t.saved;
+        const p = t.amount ? Math.min(1, t.saved / t.amount) : 0;
+        return {
+          ...this.swipe('c:' + c.id, () => this.setState({ catId: c.id, screen: 'items', openKey: null, editing: false })),
+          name: c.name, color: c.color, icon: ICONS[c.icon],
+          amountText: money(t.amount), savedText: money(t.saved), leftText: money(Math.max(0, t.amount - t.saved)), pctW: (p * 100).toFixed(1) + '%',
+          delay: (0.05 + i * 0.02).toFixed(2) + 's',
+          edit: () => this.openEditCat(c.id),
+          askDelete: () => this.setState({ alert: 'deleteCat', alertTarget: c.id, openKey: null })
+        };
+      });
+      listTitle = 'Monthly expenses'; listSub = s.cats.length + ' main expenses · ' + money(totA) + ' a month'; progressLabel = 'Set aside this month';
+    } else {
+      const its = s.items.filter((x) => x.cat === curCat.id);
+      totA = 0; totS = 0;
+      rows = its.map((x, i) => {
+        const sv = Math.max(0, this.saved(x.id)); totA += x.amount; totS += sv;
+        const p = x.amount ? Math.min(1, sv / x.amount) : 0;
+        return {
+          ...this.swipe('i:' + x.id, () => this.openDetail(x.id)),
+          name: x.name, color: x.color, icon: ICONS[x.icon],
+          amountText: money(x.amount), savedText: money(sv), leftText: money(Math.max(0, x.amount - sv)), pctW: (p * 100).toFixed(1) + '%',
+          delay: s.fresh === x.id ? '0s' : (0.05 + i * 0.02).toFixed(2) + 's',
+          edit: () => this.openEditItem(x.id),
+          askDelete: () => this.setState({ alert: 'deleteItem', alertTarget: x.id, openKey: null })
+        };
+      });
+      listTitle = curCat.name; listSub = its.length + ' bills · ' + money(totA) + ' a month'; progressLabel = 'Set aside for ' + curCat.name.toLowerCase();
+    }
+
+    const it = this.item(s.curId) || s.items[0] || { id: '', name: '', amount: 1, color: accent, icon: 'bolt', due: 1, desc: '' };
+    const saved = this.saved(it.id);
+    const left = Math.max(0, it.amount - saved);
+    const p = it.amount ? Math.min(1, Math.max(0, saved / it.amount)) : 0;
+    const nd = nextDue(it.due); const dleft = Math.max(1, days(TODAY, nd));
+    const cur = {
+      name: it.name, color: it.color, icon: ICONS[it.icon], desc: it.desc,
+      savedText: money(saved), leftText: money(left), amountText: money(it.amount),
+      pctText: (p * 100).toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1') + '%',
+      reached: left === 0,
+      dueText: 'DUE ON THE ' + ordinal(it.due).toUpperCase() + ' OF EVERY MONTH · NEXT ' + fmtDate(nd).toUpperCase(),
+      hasPlan: left > 0, planNote: left > 0 ? '' : 'You’ve set aside the full ' + money(it.amount) + ' for this month.',
+      daily: money(Math.round(left / dleft * 100) / 100),
+      weekly: money(Math.round(Math.min(left, left / dleft * 7) * 100) / 100),
+      monthly: money(it.amount)
+    };
+
+    const txs = s.txs.filter((t) => t.goalId === it.id).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)).map((t, i) => {
+      const dep = t.amount >= 0;
+      return {
+        ...this.swipe('t:' + t.id, () => this.openEditTx(t)),
+        dateText: fmtDate(t.date), desc: t.desc,
+        amtText: (dep ? '+' : '') + money(t.amount), amtColor: dep ? '#248A3D' : '#D70015',
+        type: dep ? 'Deposit' : 'Withdrawal', arrow: dep ? ARROW_IN : ARROW_OUT,
+        tileBg: dep ? 'rgba(48,179,80,.14)' : 'rgba(215,0,21,.10)', tileFg: dep ? '#248A3D' : '#D70015',
+        delay: s.fresh === t.id ? '0s' : (0.03 + i * 0.015).toFixed(2) + 's',
+        edit: () => this.openEditTx(t),
+        del: () => { const backup = this.state.txs; this.setState({ txs: this.state.txs.filter((x) => x.id !== t.id), openKey: null }); this.showToast('Transaction deleted', { txs: backup }); }
+      };
+    });
+
+    const sheet = s.sheet;
+    const titles = { deposit: 'Deposit', withdraw: 'Withdraw', editItem: 'Edit expense', editTx: 'Edit transaction', editCat: 'Rename main expense' };
+    const accIt = this.item(s.f.account);
+    const alertName = s.alert === 'deleteCat' ? (this.cat(s.alertTarget) || {}).name : (this.item(s.alertTarget) || {}).name;
+
+    return { ...__sc, ...this.__dp(),
+      accent,
+      isList: isCats || isItems, isCats, isItems, isAdd: s.screen === 'add', isDetail: s.screen === 'detail',
+      editing: s.editing, editLabel: s.editing ? 'Done' : 'Edit', editColor: s.editing ? accent : '#1C1C1E',
+      toggleEditing: () => this.setState({ editing: !s.editing, openKey: null }),
+      listTitle, listSub, progressLabel, rowNoun: isCats ? 'a main expense' : 'a bill',
+      totalPct: totA ? Math.round(totS / totA * 100) + '%' : '0%',
+      totalPctW: totA ? (totS / totA * 100).toFixed(1) + '%' : '0%',
+      goals: rows, noGoals: rows.length === 0,
+      toCats: () => this.setState({ screen: 'cats', openKey: null, editing: false }),
+      back: () => this.setState({ screen: s.screen === 'add' ? (s.prev || 'items') : 'items', openKey: null, err: '' }),
+      openAdd: () => this.setState({ prev: s.screen, screen: 'add', f: this.blankForm(isItems ? curCat.id : 'util'), err: '', editing: false, openKey: null }),
+      cur, txs, noTx: txs.length === 0,
+      gaugeDash: (565.5 * p * (s.shown ? 1 : 0)).toFixed(1) + ' 754',
+      isOverview: s.tab === 'overview', isTx: s.tab === 'tx',
+      segX: s.tab === 'tx' ? 'translateX(100%)' : 'translateX(0)',
+      ovColor: s.tab === 'overview' ? '#1C1C1E' : '#5E5E63', txColor: s.tab === 'tx' ? '#1C1C1E' : '#5E5E63',
+      tabOverview: () => { this.setState({ tab: 'overview', openKey: null }); this.revealGauge(); },
+      tabTx: () => this.setState({ tab: 'tx', openKey: null }),
+      editCurrent: () => this.openEditItem(it.id),
+      openDeposit: () => this.openSheet('deposit'),
+      openWithdraw: () => this.openSheet('withdraw'),
+
+      f: s.f, fIcon: ICONS[s.f.icon] || ICONS.bolt,
+      iconChoices: ['bolt','drop','flame','wifi','house','basket','lunch','bottle'].map((k) => ({
+        path: ICONS[k], label: ICON_LABELS[k], on: s.f.icon === k,
+        bg: s.f.icon === k ? 'color-mix(in srgb, ' + s.f.color + ' 24%, #fff)' : '#F2F2F7', fg: '#1C1C1E',
+        pick: () => this.setState({ f: { ...this.state.f, icon: k } })
+      })),
+      colorChoices: COLORS.map(([hex, label]) => ({ hex, label, on: s.f.color === hex, ring: s.f.color === hex ? '0 0 0 3px #fff, 0 0 0 5px ' + hex : 'none', pick: () => this.setState({ f: { ...this.state.f, color: hex } }) })),
+      catOptions: s.cats.map((c) => ({ id: c.id, name: c.name })),
+      setName: setF('name'), setAmount: setF('amount'), setDesc: setF('desc'), setDate: setF('date'), setAccount: setF('account'), setCat: setF('cat'),
+      saveGoal: () => this.saveItem(),
+      err: s.err || '',
+      shake: s.err && s.attempts > 0 ? (s.attempts % 2 ? 'shakeA' : 'shakeB') + ' .45s ease' : 'none',
+
+      sheetOpen: !!sheet, sheetTitle: titles[sheet] || '',
+      sheetCta: sheet === 'deposit' ? 'Deposit' : sheet === 'withdraw' ? 'Withdraw' : 'Save changes',
+      showName: sheet === 'editItem' || sheet === 'editCat', showNameSep: sheet === 'editItem',
+      showAmount: sheet !== 'editCat', showDate: sheet !== 'editCat', showDesc: sheet !== 'editCat',
+      showAccount: sheet === 'deposit' || sheet === 'withdraw',
+      amountLabel: sheet === 'editItem' ? 'Monthly amount' : 'Amount',
+      accountLabel: sheet === 'withdraw' ? 'From' : 'To',
+      dateLabel: sheet === 'editItem' ? 'Next due date' : 'Date',
+      accountOptions: s.items.map((x) => ({ id: x.id, name: (this.cat(x.cat) || {}).name + ' · ' + x.name })),
+      balanceNote: sheet === 'withdraw' && accIt ? 'Set aside for ' + accIt.name + ': ' + money(this.saved(accIt.id)) : '',
+      closeSheet: () => this.setState({ sheet: null, err: '' }),
+      saveSheet: () => this.saveSheet(),
+
+      alertOpen: !!s.alert,
+      alertTitle: 'Delete “' + (alertName || '') + '”?',
+      alertMsg: s.alert === 'deleteCat' ? 'This deletes every bill and transaction inside it. You can undo right after.' : 'This also deletes its transactions. You can undo right after.',
+      alertSafeLabel: 'Cancel', alertDangerLabel: 'Delete',
+      alertSafe: () => this.setState({ alert: null }),
+      alertDanger: () => {
+        const id = s.alertTarget; const backup = { cats: s.cats, items: s.items, txs: s.txs };
+        if (s.alert === 'deleteCat') {
+          const ids = s.items.filter((x) => x.cat === id).map((x) => x.id);
+          this.setState({ alert: null, cats: s.cats.filter((c) => c.id !== id), items: s.items.filter((x) => x.cat !== id), txs: s.txs.filter((t) => ids.indexOf(t.goalId) < 0) });
+        } else {
+          this.setState({ alert: null, items: s.items.filter((x) => x.id !== id), txs: s.txs.filter((t) => t.goalId !== id), screen: s.screen === 'detail' ? 'items' : s.screen });
+        }
+        this.showToast('Deleted', backup);
+      },
+
+      toast: s.toast, canUndo: !!s.undoData, noUndo: !s.undoData,
+      undo: () => { const u = this.state.undoData; if (!u) return; clearTimeout(this.tt); this.setState({ ...u, toast: '', undoData: null }); }
+    };
+  }
+}
+</script>
+
+</body>
+</html>

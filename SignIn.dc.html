@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>$aveMate · Sign in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=optional">
+<style>
+html,body{margin:0;background:#F2F2F7;-webkit-font-smoothing:antialiased}
+a{color:#A50000}
+input::placeholder{color:#8A8A8E}
+input{border:0;outline:none;background:transparent}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{0%{opacity:0;transform:scale(.5)}60%{opacity:1;transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes slideDown{from{opacity:0;transform:translateY(-16px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes shakeA{0%,100%{transform:none}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(3px)}}
+@keyframes shakeB{0%,100%{transform:none}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(3px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-9deg)}40%{transform:rotate(7deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(2deg)}}
+@keyframes unlock{0%,30%{transform:translateY(0)}60%{transform:translateY(-22px)}75%{transform:translateY(-16px)}100%{transform:translateY(-19px)}}
+@keyframes errIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes barIn{from{opacity:0;transform:translateY(40px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes menuIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.in{animation:rise .36s cubic-bezier(.2,.9,.25,1) both}
+.glass{background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 8px 28px rgba(0,0,0,.10)}
+.glass-dark{background:rgba(255,255,255,.18);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.press{transition:transform .35s cubic-bezier(.3,1.6,.5,1),filter .2s ease,background-color .2s ease;-webkit-tap-highlight-color:transparent}
+.press:hover{filter:brightness(1.05)}
+.press:active{transform:scale(.95);transition-duration:.12s}
+.soft:hover{background-color:rgba(120,120,128,.2) !important}
+.row{transition:background-color .2s ease}
+.row:focus-within{background-color:#FFF5F5}
+.knob{transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+.track{transition:background-color .25s ease}
+.tab{transition:color .25s ease,transform .3s cubic-bezier(.3,1.6,.5,1)}
+.tab:active{transform:scale(.9)}
+.tab:hover{color:#1C1C1E !important}
+.card{transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.card:active{transform:scale(.98)}
+.menu-item{transition:background-color .15s ease}
+.menu-item:hover{background-color:rgba(120,120,128,.14) !important}
+.text-link{text-decoration:none;font-weight:600;transition:opacity .2s ease}
+.text-link:hover{opacity:.7}
+.foot a{color:#5E5E63;text-decoration:none}
+.foot a:hover{color:#1C1C1E}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}}
+a.row,a.menu-item{text-decoration:none}
+.emoji{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-style:normal;display:inline-block}
+.sfield{display:block;width:100%;height:50px;box-sizing:border-box;border:1px solid transparent;border-radius:14px;padding:0 14px;font:400 17px -apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,sans-serif;color:#1C1C1E;background:#fff;outline:none;transition:border-color .2s ease,box-shadow .2s ease;-webkit-appearance:none;appearance:none}
+.sfield:focus{border-color:transparent;box-shadow:0 0 0 3px rgba(165,0,0,.22)}
+.sfield::placeholder{color:#8A8A8E}
+textarea.sfield{height:96px;padding:12px 14px;resize:none;line-height:1.4}
+select.sfield{cursor:pointer;padding-right:40px}
+.slabel{display:block;font-size:15px;font-weight:600;margin-bottom:8px;color:#1C1C1E}
+.req{color:#D70015}
+.glass.press:active{transform:scale(1.07);filter:brightness(1.08) saturate(1.1);transition-duration:.18s}
+.glass-dark.press:active{transform:scale(1.06);filter:brightness(1.15)}
+.grab{touch-action:none;cursor:grab}
+.grab:active{cursor:grabbing}
+.field{flex-grow:1;min-width:0;height:52px;font:400 17px -apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,sans-serif;color:#1C1C1E;border:0;outline:none;background:transparent;text-align:right}
+.field::-webkit-calendar-picker-indicator{opacity:.55}
+textarea.field{text-align:left;height:84px;padding:14px 0;resize:none;line-height:1.35}
+select.field{-webkit-appearance:none;appearance:none;cursor:pointer;text-align-last:right}
+.date-pill{display:inline-block;padding:6px 12px;border-radius:9px;background:rgba(118,118,128,.12);color:#1C1C1E;font:400 17px -apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,sans-serif;font-variant-numeric:tabular-nums;transition:background-color .2s ease}
+.date-btn{flex-grow:1;min-width:0;min-height:52px;border:0;background:none;padding:0;display:flex;align-items:center;justify-content:flex-end;cursor:pointer}
+.date-btn:hover .date-pill{background:rgba(118,118,128,.2)}
+.date-btn:active .date-pill{background:rgba(165,0,0,.12);color:#A50000}
+.dp-day{transition:background-color .2s ease,transform .25s cubic-bezier(.3,1.6,.5,1),color .2s ease}
+.dp-day:hover{background-color:rgba(118,118,128,.12)}
+.dp-day:active{transform:scale(.88)}
+.date-btn:disabled{cursor:default}.date-btn:disabled .date-pill{background:none;padding-right:0;color:#3A3A3C}
+@keyframes coinDrop{0%,55%{transform:translateY(0);opacity:1}75%{transform:translateY(18px);opacity:0}76%{transform:translateY(-14px);opacity:0}100%{transform:translateY(0);opacity:1}}
+
+/* native feel */
+html,body{overscroll-behavior:none}
+*{-webkit-tap-highlight-color:transparent;scrollbar-width:none}
+*::-webkit-scrollbar{display:none;width:0;height:0}
+[onScroll],div[style*="overflow-y: auto"]{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select{-webkit-user-select:text;user-select:text}
+img,svg{-webkit-user-drag:none;user-drag:none}
+button,a{outline:none}
+:focus{outline:none}
+:focus-visible{outline:2px solid rgba(165,0,0,.45);outline-offset:2px}
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
+.swipe:focus-visible{outline:none}
+</style>
+</helmet>
+<div style="width: 414px; height: 896px; box-sizing: border-box; background: #F2F2F7; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif; color: #1C1C1E; display: flex; flex-direction: column; padding: 50px 15px 15px; overflow: hidden; position: relative">
+  <div style="display: flex; min-height: 54px; align-items: center">  <a href="Main.dc.html" class="glass press" aria-label="Back to welcome" style="width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #1C1C1E; flex-shrink: 0"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"></path></svg></a></div>
+  <div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center; width: 100%">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px">
+      <div><h1 class="in" style="margin: 0; font-size: 34px; line-height: 1.12; font-weight: 700; letter-spacing: -0.8px; text-align: left; animation-delay: .03s">Sign in</h1>
+    <p class="in" style="margin: 8px 0 0; font-size: 17px; line-height: 1.4; color: #5E5E63; text-align: left; animation-delay: .05s">Welcome back to $aveMate.</p></div>
+      <div style="width: 68px; height: 68px; border-radius: 18px; background: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 0 rgba(255,255,255,.9) inset, 0 14px 34px rgba(165,0,0,.16), 0 2px 6px rgba(0,0,0,.05); animation: pop .36s cubic-bezier(.3,1.4,.5,1) .03s both"><svg aria-hidden="true" width="46" height="40" viewBox="0 0 120 104" style="overflow: visible; animation: {{piggyAnim}}">
+          <path d="M101 60c7-1 11-6 9-10-1.5-3-5-2-5 1" fill="none" stroke="{{accent}}" stroke-width="4" stroke-linecap="round"></path>
+          <path d="M38 38 31 20c-.6-1.8 1-3.2 2.6-2.4L52 30Z" fill="{{accent}}"></path>
+          <rect x="38" y="80" width="13" height="20" rx="5" fill="{{accent}}"></rect>
+          <rect x="72" y="80" width="13" height="20" rx="5" fill="{{accent}}"></rect>
+          <ellipse cx="64" cy="62" rx="40" ry="31" fill="{{accent}}"></ellipse>
+          <rect x="14" y="54" width="20" height="18" rx="7" fill="{{accent}}"></rect>
+          <circle cx="21" cy="63" r="2.2" fill="#fff" fill-opacity=".55"></circle>
+          <path d="M39 55.5q3-4 6 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"></path>
+          <rect x="54" y="34" width="22" height="5" rx="2.5" fill="#fff" fill-opacity=".85"></rect>
+          <g style="animation: coinDrop 2.6s cubic-bezier(.5,0,.5,1) 1.2s infinite">
+            <circle cx="65" cy="16" r="14" fill="#F7C548"></circle>
+            <circle cx="65" cy="16" r="10" fill="none" stroke="#E2A72E" stroke-width="2"></circle>
+            <path d="M68.5 11.5c-.8-1-2-1.5-3.5-1.5-2 0-3.5 1-3.5 2.8 0 3.8 7.2 2 7.2 5.8 0 1.8-1.6 2.9-3.7 2.9-1.6 0-3-.6-3.8-1.7M65 8v2M65 22v2" fill="none" stroke="#C9871A" stroke-width="2" stroke-linecap="round"></path>
+          </g>
+        </svg></div>
+    </div>
+
+    <sc-if value="{{signedIn}}" hint-placeholder-val="{{ false }}">
+      <div role="status" class="glass" style="margin-top: 15px; padding: 12px 16px; border-radius: 20px; display: flex; align-items: center; gap: 10px; font-size: 15px; animation: slideDown .45s cubic-bezier(.3,1.3,.5,1) both">
+        <span style="width: 26px; height: 26px; border-radius: 50%; background: #34C759; color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2 5 8.5l4.5-5"></path></svg></span>
+        <span style="flex-grow: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Signed in as {{email}}</span>
+        <a href="Home.dc.html" ref="{{homeRef}}" class="text-link" style="color: {{accent}}; white-space: nowrap">Continue</a>
+      </div>
+    </sc-if>
+
+    <div class="in" style="margin-top: 26px; animation-delay: .07s">
+      <div style="background: #fff; border-radius: 26px; overflow: hidden; animation: {{shake}}">
+        <div class="row" style="display: flex; align-items: center; padding: 0 16px">
+          <label for="si-email" style="width: 92px; flex-shrink: 0; font-size: 17px; color: {{emailLabel}}">Email</label>
+          <input id="si-email" type="email" placeholder="you@example.com" value="{{email}}" onChange="{{onEmail}}" autocomplete="email" required style="flex-grow: 1; min-width: 0; height: 52px; font: 400 17px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif; color: #1C1C1E">
+        </div>
+        
+        <div class="row" style="display: flex; align-items: center; padding: 0 4px 0 16px">
+          <label for="si-pass" style="width: 92px; flex-shrink: 0; font-size: 17px; color: {{passLabel}}">Password</label>
+          <input id="si-pass" type="{{passType}}" placeholder="Required" value="{{password}}" onChange="{{onPassword}}" autocomplete="current-password" required style="flex-grow: 1; min-width: 0; height: 52px; font: 400 17px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif; color: #1C1C1E">
+          <button type="button" class="press" onClick="{{toggleShow}}" aria-label="{{eyeLabel}}" style="width: 44px; height: 44px; border: 0; background: none; color: #8A8A8E; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; flex-shrink: 0">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle><path d="M4 4l16 16" stroke-opacity="{{slash}}" style="transition: stroke-opacity .2s ease"></path></svg>
+          </button>
+        </div>
+      </div>
+      <sc-if value="{{errText}}" hint-placeholder-val="{{ false }}">
+        <p style="margin: 8px 16px 0; font-size: 13px; color: #D70015; animation: errIn .25s ease both">{{errText}}</p>
+      </sc-if>
+    </div>
+
+    <div class="in" style="background: #fff; border-radius: 26px; margin-top: 15px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; min-height: 52px; animation-delay: .09s">
+      <span id="rm-label" style="font-size: 17px">Remember me</span>
+      <button type="button" role="switch" aria-checked="{{remember}}" aria-labelledby="rm-label" onClick="{{toggleRemember}}" class="track" style="width: 51px; height: 31px; border-radius: 999px; border: 0; padding: 2px; background: {{trackBg}}; cursor: pointer; display: flex; align-items: center; flex-shrink: 0">
+        <span class="knob" style="width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgba(0,0,0,.15), 0 1px 1px rgba(0,0,0,.16); transform: {{knobX}}"></span>
+      </button>
+    </div>
+    <a href="ResetPassword.dc.html" class="text-link in" style="align-self: flex-end; color: {{accent}}; font-size: 15px; min-height: 44px; display: flex; align-items: center; padding: 0 4px; animation-delay: .1s">Forgot password?</a>
+
+    <button type="button" class="press in" onClick="{{submit}}" aria-busy="{{loading}}" style="height: 54px; width: 100%; box-sizing: border-box; border: 0; border-radius: 999px; background: {{accent}}; color: #fff; display: flex; align-items: center; justify-content: center; gap: 10px; font: 600 17px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif; letter-spacing: -0.2px; text-decoration: none; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -1px 0 rgba(0,0,0,.15), 0 8px 20px rgba(165,0,0,.28); margin-top: 4px; animation-delay: .12s">
+      <sc-if value="{{loading}}" hint-placeholder-val="{{ false }}">
+        <span aria-hidden="true" style="width: 18px; height: 18px; border-radius: 50%; border: 2.2px solid rgba(255,255,255,.35); border-top-color: #fff; animation: spin .7s linear infinite"></span>
+      </sc-if>
+      {{submitLabel}}
+    </button>
+
+    <div style="margin: 26px 0 16px"><div style="display: flex; align-items: center; gap: 12px; width: 100%; color: #5E5E63; font-size: 13px; animation: fade .3s ease .15s both">
+      <span style="flex-grow: 1"></span>or continue with<span style="flex-grow: 1"></span>
+    </div></div>
+    <div style="display: flex; gap: 16px; justify-content: center">
+      <a href="Home.dc.html" class="press" aria-label="Sign in with Apple" style="width: 60px; height: 60px; border-radius: 50%; background: #000; color: #fff; display: flex; align-items: center; justify-content: center; animation: pop .3s cubic-bezier(.3,1.5,.5,1) .17s both"><svg aria-hidden="true" width="20" height="24" viewBox="0 0 17 21" fill="currentColor"><path d="M14.1 11.2c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9C3.6 5.4 2 6.4 1.1 8c-1.8 3.2-.5 7.9 1.3 10.5.9 1.3 1.9 2.7 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8 2.2-1.3 3.1-2.6c1-1.5 1.4-2.9 1.4-3 0 0-2.7-1-2.7-4.3ZM11.6 3.6c.7-.9 1.2-2 1-3.2-1 .1-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5Z"></path></svg></a>
+      <a href="Home.dc.html" class="press glass" aria-label="Sign in with Gmail" style="width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 1px 0 #fff, 0 2px 8px rgba(0,0,0,.06)"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24"><path d="M3.6 20.5H6.9V12.4L2 8.7v10.2c0 .9.7 1.6 1.6 1.6Z" fill="#4285F4"></path><path d="M17.1 20.5h3.3c.9 0 1.6-.7 1.6-1.6V8.7l-4.9 3.7Z" fill="#34A853"></path><path d="M17.1 5.9v6.5L22 8.7V6.7c0-1.8-2.1-2.9-3.6-1.8Z" fill="#FBBC04"></path><path d="M6.9 12.4V5.9L12 9.7l5.1-3.8v6.5L12 16.2Z" fill="#EA4335"></path><path d="M2 6.7v2l4.9 3.7V5.9L5.6 4.9C4.1 3.8 2 4.9 2 6.7Z" fill="#C5221F"></path></svg></a>
+      <a href="Home.dc.html" class="press glass" aria-label="Sign in with Facebook" style="width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 1px 0 #fff, 0 2px 8px rgba(0,0,0,.06)"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#0866FF"></circle><path d="M16.7 15.5l.5-3.5h-3.3V9.8c0-1 .5-1.9 2-1.9h1.5V4.9s-1.4-.2-2.7-.2c-2.8 0-4.6 1.7-4.6 4.7V12H7v3.5h3.1V24h3.8v-8.5Z" fill="#fff"></path></svg></a>
+    </div>
+    <p style="margin: 22px 0 0; text-align: center; font-size: 15px; color: #5E5E63; animation: fade .3s ease .23s both">New to $aveMate? <button type="button" class="text-link" style="border: 0; background: none; padding: 0; font: 600 15px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif; color: {{accent}}; cursor: pointer">Create account</button></p>
+  </div>
+  <nav class="foot" aria-label="Legal" style="display: flex; gap: 8px; justify-content: center; font-size: 12px; color: #8A8A8E; animation: fade .36s ease .28s both">
+    <a href="#">Privacy Policy</a><span aria-hidden="true">·</span><a href="#">Terms of Service</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#A50000","options":["#A50000","#C62828","#1F4FD1","#111111"]},"$preview":{"width":414,"height":896}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { email: '', password: '', remember: false, showPass: false, tried: false, attempts: 0, loading: false, signedIn: false };
+  }
+  componentWillUnmount() { clearTimeout(this.timer); }
+  renderVals() {
+    const accent = this.props.accent ?? '#A50000';
+    const s = this.state;
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.email.trim());
+    const emailErr = !s.tried ? '' : (s.email.trim() === '' ? 'Enter your email.' : (emailOk ? '' : 'That email doesn’t look right.'));
+    const passErr = !s.tried ? '' : (s.password === '' ? 'Enter your password.' : '');
+    const errText = [emailErr, passErr].filter(Boolean).join(' ');
+    return {
+      accent,
+      email: s.email,
+      password: s.password,
+      remember: s.remember,
+      trackBg: s.remember ? '#34C759' : 'rgba(120,120,128,.16)',
+      knobX: s.remember ? 'translateX(20px)' : 'translateX(0)',
+      passType: s.showPass ? 'text' : 'password',
+      eyeLabel: s.showPass ? 'Hide password' : 'Show password',
+      slash: s.showPass ? '1' : '0',
+      loading: s.loading,
+      signedIn: s.signedIn,
+      submitLabel: s.loading ? 'Signing in…' : 'Sign in',
+      homeRef: (el) => { this.homeEl = el; },
+      errText,
+      emailLabel: emailErr ? '#D70015' : '#1C1C1E',
+      passLabel: passErr ? '#D70015' : '#1C1C1E',
+      shake: errText && s.attempts > 0 ? (s.attempts % 2 ? 'shakeA' : 'shakeB') + ' .45s ease' : 'none',
+      piggyAnim: s.loading ? 'bob .5s ease-in-out infinite' : 'bob 3s ease-in-out 1s infinite',
+      onEmail: (e) => this.setState({ email: e.target.value, signedIn: false }),
+      onPassword: (e) => this.setState({ password: e.target.value, signedIn: false }),
+      toggleShow: () => this.setState({ showPass: !s.showPass }),
+      toggleRemember: () => this.setState({ remember: !s.remember }),
+      submit: () => {
+        if (s.loading) return;
+        if (!(emailOk && s.password !== '')) { this.setState({ tried: true, signedIn: false, attempts: s.attempts + 1 }); return; }
+        this.setState({ tried: true, loading: true, signedIn: false });
+        clearTimeout(this.timer);
+        this.timer = setTimeout(() => {
+          this.setState({ loading: false, signedIn: true });
+          this.timer = setTimeout(() => { if (this.homeEl) this.homeEl.click(); }, 800);
+        }, 1100);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

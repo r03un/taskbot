@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>$aveMate · Notifications</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=optional">
+<style>
+html,body{margin:0;background:#F2F2F7;-webkit-font-smoothing:antialiased}
+a{color:#A50000}
+input::placeholder{color:#8A8A8E}
+input{border:0;outline:none;background:transparent}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{0%{opacity:0;transform:scale(.5)}60%{opacity:1;transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes slideDown{from{opacity:0;transform:translateY(-16px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes shakeA{0%,100%{transform:none}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(3px)}}
+@keyframes shakeB{0%,100%{transform:none}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(3px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-9deg)}40%{transform:rotate(7deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(2deg)}}
+@keyframes unlock{0%,30%{transform:translateY(0)}60%{transform:translateY(-22px)}75%{transform:translateY(-16px)}100%{transform:translateY(-19px)}}
+@keyframes errIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes barIn{from{opacity:0;transform:translateY(40px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes menuIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.in{animation:rise .36s cubic-bezier(.2,.9,.25,1) both}
+.glass{background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 8px 28px rgba(0,0,0,.10)}
+.glass-dark{background:rgba(255,255,255,.18);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.press{transition:transform .35s cubic-bezier(.3,1.6,.5,1),filter .2s ease,background-color .2s ease;-webkit-tap-highlight-color:transparent}
+.press:hover{filter:brightness(1.05)}
+.press:active{transform:scale(.95);transition-duration:.12s}
+.soft:hover{background-color:rgba(120,120,128,.2) !important}
+.row{transition:background-color .2s ease}
+.row:focus-within{background-color:#FFF5F5}
+.knob{transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+.track{transition:background-color .25s ease}
+.tab{transition:color .25s ease,transform .3s cubic-bezier(.3,1.6,.5,1)}
+.tab:active{transform:scale(.9)}
+.tab:hover{color:#1C1C1E !important}
+.card{transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.card:active{transform:scale(.98)}
+.menu-item{transition:background-color .15s ease}
+.menu-item:hover{background-color:rgba(120,120,128,.14) !important}
+.text-link{text-decoration:none;font-weight:600;transition:opacity .2s ease}
+.text-link:hover{opacity:.7}
+.foot a{color:#5E5E63;text-decoration:none}
+.foot a:hover{color:#1C1C1E}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}}
+a.row,a.menu-item{text-decoration:none}
+.emoji{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-style:normal;display:inline-block}
+.sfield{display:block;width:100%;height:50px;box-sizing:border-box;border:1px solid transparent;border-radius:14px;padding:0 14px;font:400 17px -apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,sans-serif;color:#1C1C1E;background:#fff;outline:none;transition:border-color .2s ease,box-shadow .2s ease;-webkit-appearance:none;appearance:none}
+.sfield:focus{border-color:transparent;box-shadow:0 0 0 3px rgba(165,0,0,.22)}
+.sfield::placeholder{color:#8A8A8E}
+textarea.sfield{height:96px;padding:12px 14px;resize:none;line-height:1.4}
+select.sfield{cursor:pointer;padding-right:40px}
+.slabel{display:block;font-size:15px;font-weight:600;margin-bottom:8px;color:#1C1C1E}
+.req{color:#D70015}
+.glass.press:active{transform:scale(1.07);filter:brightness(1.08) saturate(1.1);transition-duration:.18s}
+.glass-dark.press:active{transform:scale(1.06);filter:brightness(1.15)}
+.grab{touch-action:none;cursor:grab}
+.grab:active{cursor:grabbing}
+.field{flex-grow:1;min-width:0;height:52px;font:400 17px -apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,sans-serif;color:#1C1C1E;border:0;outline:none;background:transparent;text-align:right}
+.field::-webkit-calendar-picker-indicator{opacity:.55}
+textarea.field{text-align:left;height:84px;padding:14px 0;resize:none;line-height:1.35}
+select.field{-webkit-appearance:none;appearance:none;cursor:pointer;text-align-last:right}
+.date-pill{display:inline-block;padding:6px 12px;border-radius:9px;background:rgba(118,118,128,.12);color:#1C1C1E;font:400 17px -apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,sans-serif;font-variant-numeric:tabular-nums;transition:background-color .2s ease}
+.date-btn{flex-grow:1;min-width:0;min-height:52px;border:0;background:none;padding:0;display:flex;align-items:center;justify-content:flex-end;cursor:pointer}
+.date-btn:hover .date-pill{background:rgba(118,118,128,.2)}
+.date-btn:active .date-pill{background:rgba(165,0,0,.12);color:#A50000}
+.dp-day{transition:background-color .2s ease,transform .25s cubic-bezier(.3,1.6,.5,1),color .2s ease}
+.dp-day:hover{background-color:rgba(118,118,128,.12)}
+.dp-day:active{transform:scale(.88)}
+.date-btn:disabled{cursor:default}.date-btn:disabled .date-pill{background:none;padding-right:0;color:#3A3A3C}
+@keyframes coinDrop{0%,55%{transform:translateY(0);opacity:1}75%{transform:translateY(18px);opacity:0}76%{transform:translateY(-14px);opacity:0}100%{transform:translateY(0);opacity:1}}
+
+@keyframes sheetUp{from{transform:translateY(105%)}to{transform:none}}
+@keyframes alertIn{from{opacity:0;transform:scale(1.15)}to{opacity:1;transform:none}}
+.field{flex-grow:1;min-width:0;height:50px;font:400 17px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif;color:#1C1C1E;border:0;outline:none;background:transparent;text-align:right}
+.field::-webkit-calendar-picker-indicator{opacity:.55}
+.notif{transition:background-color .2s ease}
+.notif:hover{background-color:#FAFAFC !important}
+
+/* native feel */
+html,body{overscroll-behavior:none}
+*{-webkit-tap-highlight-color:transparent;scrollbar-width:none}
+*::-webkit-scrollbar{display:none;width:0;height:0}
+[onScroll],div[style*="overflow-y: auto"]{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select{-webkit-user-select:text;user-select:text}
+img,svg{-webkit-user-drag:none;user-drag:none}
+button,a{outline:none}
+:focus{outline:none}
+:focus-visible{outline:2px solid rgba(165,0,0,.45);outline-offset:2px}
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
+.swipe:focus-visible{outline:none}
+</style>
+</helmet>
+<div style="width: 414px; height: 896px; box-sizing: border-box; background: #F2F2F7; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif; color: #1C1C1E; position: relative; overflow: hidden">
+  
+  <div style="position: absolute; top: 0; left: 0; right: 0; box-sizing: border-box; height: 104px; padding: 50px 15px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: rgba(242,242,247,.72); -webkit-backdrop-filter: blur(16px) saturate(180%); backdrop-filter: blur(16px) saturate(180%); -webkit-mask-image: linear-gradient(#000 calc(100% - 14px), transparent); mask-image: linear-gradient(#000 calc(100% - 14px), transparent)">
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: -24px; height: 24px; pointer-events: none; background: linear-gradient(rgba(242,242,247,.85), rgba(242,242,247,0)); opacity: {{barTitleOp}}; transition: opacity .25s ease"></div>
+<span style="width: 44px; flex-shrink: 0"></span><span style="flex-grow: 1; text-align: center; font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: {{barTitleOp}}; transition: opacity .25s ease">Notifications</span><span style="width: 44px; flex-shrink: 0"></span>
+  </div>
+  <div style="position: absolute; left: 15px; right: 15px; bottom: 15px; transform: {{tabT}}; transform-origin: center bottom; transition: transform .5s cubic-bezier(.3,1.3,.5,1)">
+    <div aria-hidden="true" style="position: absolute; z-index: -1; left: -15px; right: -15px; bottom: -15px; height: 120px; pointer-events: none; background: linear-gradient(rgba(242,242,247,0), rgba(242,242,247,.92) 70%)"></div>
+    <nav aria-label="Main" class="glass" style="height: 64px; box-sizing: border-box; border-radius: 999px; padding: 5px; display: flex; gap: 2px"><a href="Home.dc.html" class="tab" style="flex: 1; height: 54px; border-radius: 999px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #3A3A3C; font: 600 10px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif; text-decoration: none"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11.1 2.8a1.4 1.4 0 0 1 1.8 0l8.2 7a1.5 1.5 0 0 1-1 2.7H19V20a1.5 1.5 0 0 1-1.5 1.5H15v-5.5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5.5H6.5A1.5 1.5 0 0 1 5 20v-7.5h-1.1a1.5 1.5 0 0 1-1-2.7Z"></path></svg><span style="opacity: {{tabLabelOp}}; transition: opacity .25s ease">Home</span></a><a href="Wallet.dc.html" class="tab" style="flex: 1; height: 54px; border-radius: 999px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #3A3A3C; font: 600 10px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif; text-decoration: none"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V5.5A1.5 1.5 0 0 0 17.5 4H6a3 3 0 0 0-3 3"></path><rect x="3" y="7" width="18" height="13" rx="3"></rect><path d="M21 11.5h-4a2 2 0 0 0 0 4h4"></path></svg><span style="opacity: {{tabLabelOp}}; transition: opacity .25s ease">Wallet</span></a><span class="tab" aria-current="page" style="flex: 1; height: 54px; border-radius: 999px; background: rgba(165,0,0,.10); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: {{accent}}; font: 600 10px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15.5V11a6 6 0 0 0-12 0v4.5L4.5 18h15Z"></path><path d="M9.8 21a2.4 2.4 0 0 0 4.4 0"></path></svg><span style="opacity: {{tabLabelOp}}; transition: opacity .25s ease">Alerts</span></span><a href="Profile.dc.html" class="tab" style="flex: 1; height: 54px; border-radius: 999px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #3A3A3C; font: 600 10px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif; text-decoration: none"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"></circle><circle cx="12" cy="10" r="3.2"></circle><path d="M6.3 18.7a7 7 0 0 1 11.4 0"></path></svg><span style="opacity: {{tabLabelOp}}; transition: opacity .25s ease">Profile</span></a></nav>
+  </div>
+<div onScroll="{{onScroll}}" style="height: 100%; box-sizing: border-box; overflow-y: auto; padding: 119px 15px 94px">
+    <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 0 4px">
+      <div>
+        <h1 class="in" style="margin: 0; font-size: 34px; font-weight: 700; letter-spacing: -0.8px">Notifications</h1>
+        <p class="in" style="margin: 4px 0 0; font-size: 15px; color: #5E5E63; animation-delay: .02s">{{unreadText}}</p>
+      </div>
+      <sc-if value="{{hasUnread}}" hint-placeholder-val="{{ true }}">
+        <button type="button" class="glass press" onClick="{{markAll}}" style="height: 40px; padding: 0 16px; border-radius: 999px; font: 600 14px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif; color: {{accent}}; cursor: pointer; flex-shrink: 0">Mark all read</button>
+      </sc-if>
+    </div>
+    <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+      <p style="margin: 22px 4px 8px; font-size: 13px; font-weight: 600; color: #5E5E63; letter-spacing: .2px; animation: fade .24s ease {{g.delay}} both">{{g.label}}</p>
+      <div style="background: #fff; border-radius: 24px; overflow: hidden; animation: rise .33s cubic-bezier(.2,.9,.25,1) {{g.delay}} both">
+        <sc-for list="{{g.items}}" as="n" hint-placeholder-count="2">
+          <a href="{{n.href}}" class="notif" onClick="{{n.read}}" style="display: flex; gap: 12px; padding: 14px 16px; border-top: {{n.border}}; background: #fff; color: inherit; text-decoration: none">
+            <span style="width: 42px; height: 42px; border-radius: 12px; background: {{n.tint}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0; animation: pop .3s cubic-bezier(.3,1.5,.5,1) {{n.delay}} both"><span class="emoji" aria-hidden="true" style="font-size: 24px; line-height: 1">{{n.emoji}}</span></span>
+            <span style="flex-grow: 1; min-width: 0">
+              <span style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+                <strong style="font-size: 15px">{{n.title}}</strong>
+                <span style="font-size: 13px; color: #5E5E63; flex-shrink: 0">{{n.ago}}</span>
+              </span>
+              <span style="display: block; font-size: 15px; line-height: 1.4; color: #3A3A3C; margin-top: 2px">{{n.body}}</span>
+            </span>
+            <span aria-label="{{n.dotLabel}}" style="width: 10px; height: 10px; border-radius: 50%; background: {{accent}}; margin-top: 6px; flex-shrink: 0; transform: {{n.dot}}; transition: transform .35s cubic-bezier(.3,1.6,.5,1)"></span>
+          </a>
+        </sc-for>
+      </div>
+    </sc-for>
+  </div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#A50000","options":["#A50000","#C62828","#1F4FD1","#111111"]},"$preview":{"width":414,"height":896}}'>
+const DATA = [
+  { label: 'TODAY', items: [
+    { id: 'a', title: 'Daily saving reminder', ago: '1h', href: 'Goals.dc.html', body: 'Hey! Don’t forget to add a little to your savings today. Every bit counts toward reaching your goal! 💰✨' },
+    { id: 'b', title: 'Savings check-in', ago: '1h', href: 'Goals.dc.html', body: 'Quick reminder: how’s your saving goal looking today? Stay consistent and you’ll get there soon! 💪💵' } ] },
+  { label: 'YESTERDAY', items: [
+    { id: 'c', title: 'Keep saving', ago: '1d', href: 'Goals.dc.html', body: 'Small steps lead to big goals. Make your saving deposit today and watch your goals get closer! 🚀💸' },
+    { id: 'd', title: 'Weekly reminder', ago: '1d', href: 'Wallet.dc.html', body: 'Heads up! 🏡 Your rent is getting ready to knock on your door in 2 days. Better have the welcome mat (and the funds) ready! 😉💸' } ] },
+  { label: '2 DAYS AGO', items: [
+    { id: 'e', title: 'Save smart, save daily', ago: '2d', href: 'Goals.dc.html', body: 'Remember to put aside something for your savings goal today. Your future self will thank you! 🌟💰' },
+    { id: 'f', title: 'Your savings matter', ago: '2d', href: 'Goals.dc.html', body: 'Daily savings habit = success! Don’t forget to deposit something toward your goal today. You got this! 💸👍' } ] }
+];
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const pool = ['💰','✨','📈','🚀','🏡','🌟','💪','🎯','🐷','💸','👍','🔔','🪙','🎉','💎','🌱'];
+    const tints = ['#FFF4D6','#E8F5EC','#E6F0FF','#FDE8EF','#F1E9FF','#FFEFE3'];
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    const look = {}; let k = 0;
+    DATA.forEach((g) => g.items.forEach((n) => { look[n.id] = { emoji: pool[k % pool.length], tint: tints[Math.floor(Math.random() * tints.length)] }; k++; }));
+    this.state = { read: { e: true, f: true }, look };
+  }
+  renderVals() {
+    const __sc = { onScroll: (e) => { const y = e.currentTarget.scrollTop; const last = this.__lastY || 0; this.__lastY = y; const v = y > 36; let mini = !!this.state.tabMini; if (y > 120 && y > last + 4) mini = true; else if (y < last - 4 || y < 60) mini = false; if (v !== !!this.state.scrolled || mini !== !!this.state.tabMini) this.setState({ scrolled: v, tabMini: mini }); }, barTitleOp: this.state.scrolled ? 1 : 0, barLine: this.state.scrolled ? 'rgba(60,60,67,.16)' : 'transparent', tabT: this.state.tabMini ? 'translateY(10px) scale(.84)' : 'none', tabLabelOp: this.state.tabMini ? 0 : 1, sheetDy: (this.state.sheetDy || 0) + 'px', sheetTrans: this.state.sheetDragging ? 'none' : 'transform .45s cubic-bezier(.3,1.2,.5,1)', grabDown: (e) => { this.__sd = { y: e.clientY }; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {} this.setState({ sheetDragging: true }); }, grabMove: (e) => { if (!this.__sd) return; const dy = e.clientY - this.__sd.y; this.setState({ sheetDy: dy > 0 ? dy : dy / 4 }); }, grabUp: () => { if (!this.__sd) return; this.__sd = null; if ((this.state.sheetDy || 0) > 110 && !this.state.paying) { this.setState({ sheetDragging: false, sheetDy: 900 }); clearTimeout(this.__sdt); this.__sdt = setTimeout(() => this.setState({ sheet: null, sheetDy: 0, err: '' }), 280); } else this.setState({ sheetDragging: false, sheetDy: 0 }); } };
+    
+    const s = this.state;
+    const all = DATA.reduce((a, g) => a.concat(g.items), []);
+    const unread = all.filter((n) => !s.read[n.id]).length;
+    return { ...__sc,
+      accent: this.props.accent ?? '#A50000',
+      unreadText: unread ? unread + ' unread' : 'You’re all caught up',
+      hasUnread: unread > 0,
+      markAll: () => { const r = {}; all.forEach((n) => { r[n.id] = true; }); this.setState({ read: r }); },
+      groups: DATA.map((g, gi) => ({ label: g.label, delay: (0.03 + gi * 0.03).toFixed(2) + 's',
+        items: g.items.map((n, i) => ({ ...n, emoji: s.look[n.id].emoji, tint: s.look[n.id].tint, delay: (0.05 + gi * 0.03 + i * 0.02).toFixed(2) + 's', border: i ? 'none' : '0', dot: s.read[n.id] ? 'scale(0)' : 'scale(1)', dotLabel: s.read[n.id] ? '' : 'Unread',
+          read: () => this.setState({ read: { ...this.state.read, [n.id]: true } }) })) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

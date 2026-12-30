@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>$aveMate · Profile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=optional">
+<style>
+html,body{margin:0;background:#F2F2F7;-webkit-font-smoothing:antialiased}
+a{color:#A50000}
+input::placeholder{color:#8A8A8E}
+input{border:0;outline:none;background:transparent}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{0%{opacity:0;transform:scale(.5)}60%{opacity:1;transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes slideDown{from{opacity:0;transform:translateY(-16px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes shakeA{0%,100%{transform:none}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(3px)}}
+@keyframes shakeB{0%,100%{transform:none}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(3px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-9deg)}40%{transform:rotate(7deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(2deg)}}
+@keyframes unlock{0%,30%{transform:translateY(0)}60%{transform:translateY(-22px)}75%{transform:translateY(-16px)}100%{transform:translateY(-19px)}}
+@keyframes errIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes barIn{from{opacity:0;transform:translateY(40px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes menuIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.in{animation:rise .36s cubic-bezier(.2,.9,.25,1) both}
+.glass{background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 8px 28px rgba(0,0,0,.10)}
+.glass-dark{background:rgba(255,255,255,.18);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.press{transition:transform .35s cubic-bezier(.3,1.6,.5,1),filter .2s ease,background-color .2s ease;-webkit-tap-highlight-color:transparent}
+.press:hover{filter:brightness(1.05)}
+.press:active{transform:scale(.95);transition-duration:.12s}
+.soft:hover{background-color:rgba(120,120,128,.2) !important}
+.row{transition:background-color .2s ease}
+.row:focus-within{background-color:#FFF5F5}
+.knob{transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+.track{transition:background-color .25s ease}
+.tab{transition:color .25s ease,transform .3s cubic-bezier(.3,1.6,.5,1)}
+.tab:active{transform:scale(.9)}
+.tab:hover{color:#1C1C1E !important}
+.card{transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.card:active{transform:scale(.98)}
+.menu-item{transition:background-color .15s ease}
+.menu-item:hover{background-color:rgba(120,120,128,.14) !important}
+.text-link{text-decoration:none;font-weight:600;transition:opacity .2s ease}
+.text-link:hover{opacity:.7}
+.foot a{color:#5E5E63;text-decoration:none}
+.foot a:hover{color:#1C1C1E}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}}
+a.row,a.menu-item{text-decoration:none}
+.emoji{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-style:normal;display:inline-block}
+.sfield{display:block;width:100%;height:50px;box-sizing:border-box;border:1px solid transparent;border-radius:14px;padding:0 14px;font:400 17px -apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,sans-serif;color:#1C1C1E;background:#fff;outline:none;transition:border-color .2s ease,box-shadow .2s ease;-webkit-appearance:none;appearance:none}
+.sfield:focus{border-color:transparent;box-shadow:0 0 0 3px rgba(165,0,0,.22)}
+.sfield::placeholder{color:#8A8A8E}
+textarea.sfield{height:96px;padding:12px 14px;resize:none;line-height:1.4}
+select.sfield{cursor:pointer;padding-right:40px}
+.slabel{display:block;font-size:15px;font-weight:600;margin-bottom:8px;color:#1C1C1E}
+.req{color:#D70015}
+.glass.press:active{transform:scale(1.07);filter:brightness(1.08) saturate(1.1);transition-duration:.18s}
+.glass-dark.press:active{transform:scale(1.06);filter:brightness(1.15)}
+.grab{touch-action:none;cursor:grab}
+.grab:active{cursor:grabbing}
+.field{flex-grow:1;min-width:0;height:52px;font:400 17px -apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,sans-serif;color:#1C1C1E;border:0;outline:none;background:transparent;text-align:right}
+.field::-webkit-calendar-picker-indicator{opacity:.55}
+textarea.field{text-align:left;height:84px;padding:14px 0;resize:none;line-height:1.35}
+select.field{-webkit-appearance:none;appearance:none;cursor:pointer;text-align-last:right}
+.date-pill{display:inline-block;padding:6px 12px;border-radius:9px;background:rgba(118,118,128,.12);color:#1C1C1E;font:400 17px -apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,sans-serif;font-variant-numeric:tabular-nums;transition:background-color .2s ease}
+.date-btn{flex-grow:1;min-width:0;min-height:52px;border:0;background:none;padding:0;display:flex;align-items:center;justify-content:flex-end;cursor:pointer}
+.date-btn:hover .date-pill{background:rgba(118,118,128,.2)}
+.date-btn:active .date-pill{background:rgba(165,0,0,.12);color:#A50000}
+.dp-day{transition:background-color .2s ease,transform .25s cubic-bezier(.3,1.6,.5,1),color .2s ease}
+.dp-day:hover{background-color:rgba(118,118,128,.12)}
+.dp-day:active{transform:scale(.88)}
+.date-btn:disabled{cursor:default}.date-btn:disabled .date-pill{background:none;padding-right:0;color:#3A3A3C}
+@keyframes coinDrop{0%,55%{transform:translateY(0);opacity:1}75%{transform:translateY(18px);opacity:0}76%{transform:translateY(-14px);opacity:0}100%{transform:translateY(0);opacity:1}}
+
+@keyframes sheetUp{from{transform:translateY(105%)}to{transform:none}}
+@keyframes alertIn{from{opacity:0;transform:scale(1.15)}to{opacity:1;transform:none}}
+.field{flex-grow:1;min-width:0;height:50px;font:400 17px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif;color:#1C1C1E;border:0;outline:none;background:transparent;text-align:right}
+.field::-webkit-calendar-picker-indicator{opacity:.55}
+.field[readonly]{cursor:default;color:#3A3A3C}
+.star{transition:transform .3s cubic-bezier(.3,1.7,.5,1),color .2s ease}
+.star:hover{transform:scale(1.15)}
+
+/* native feel */
+html,body{overscroll-behavior:none}
+*{-webkit-tap-highlight-color:transparent;scrollbar-width:none}
+*::-webkit-scrollbar{display:none;width:0;height:0}
+[onScroll],div[style*="overflow-y: auto"]{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select{-webkit-user-select:text;user-select:text}
+img,svg{-webkit-user-drag:none;user-drag:none}
+button,a{outline:none}
+:focus{outline:none}
+:focus-visible{outline:2px solid rgba(165,0,0,.45);outline-offset:2px}
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
+.swipe:focus-visible{outline:none}
+</style>
+</helmet>
+<div style="width: 414px; height: 896px; box-sizing: border-box; background: #F2F2F7; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif; color: #1C1C1E; position: relative; overflow: hidden">
+
+  <sc-if value="{{isMain}}" hint-placeholder-val="{{ true }}">
+    <div onScroll="{{onScroll}}" style="height: 100%; box-sizing: border-box; overflow-y: auto; padding: 119px 15px 94px">
+      <h1 class="in" style="margin: 0 4px; font-size: 34px; font-weight: 700; letter-spacing: -0.8px">Profile</h1>
+      <button type="button" class="row in" onClick="{{openInfo}}" style="margin-top: 15px; width: 100%; border: 0; border-radius: 26px; background: #fff; padding: 16px; display: flex; align-items: center; gap: 14px; cursor: pointer; text-align: left; font-family: inherit; color: inherit; animation-delay: .02s">
+        <img src="avatar.png" alt="" style="width: 64px; height: 64px; border-radius: 50%; object-fit: cover; background: #E5E5EA; flex-shrink: 0">
+        <span style="flex-grow: 1; min-width: 0"><span style="display: block; font-size: 20px; font-weight: 600">{{p.name}}</span><span style="display: block; font-size: 15px; color: #5E5E63; margin-top: 2px; overflow: hidden; text-overflow: ellipsis">{{p.email}}</span></span>
+        <svg aria-hidden="true" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="#C4C4C6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="m1 1 6 6-6 6"></path></svg>
+      </button>
+      <div class="in" style="margin-top: 15px; background: #fff; border-radius: 26px; overflow: hidden; animation-delay: .04s">
+        <sc-for list="{{menu}}" as="m" hint-placeholder-count="5">
+          <button type="button" class="row" onClick="{{m.go}}" style="width: 100%; border: 0; background: #fff; padding: 0 16px; min-height: 54px; display: flex; align-items: center; gap: 14px; cursor: pointer; text-align: left; font: 400 17px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif; color: #1C1C1E">
+            <span style="width: 30px; height: 30px; border-radius: 8px; background: {{m.color}}; color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{m.icon}}"></path></svg></span>
+            <span style="flex-grow: 1; align-self: stretch; display: flex; align-items: center; justify-content: space-between; border-top: {{m.border}}; margin-right: -16px; padding-right: 16px">{{m.label}}<span style="display: flex; align-items: center; gap: 6px; color: #8A8A8E; font-size: 15px">{{m.value}}<svg aria-hidden="true" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="#C4C4C6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="m1 1 6 6-6 6"></path></svg></span></span>
+          </button>
+        </sc-for>
+      </div>
+      <button type="button" class="row in" onClick="{{askLogout}}" style="margin-top: 15px; width: 100%; border: 0; border-radius: 26px; background: #fff; padding: 0 16px; min-height: 54px; display: flex; align-items: center; gap: 14px; cursor: pointer; font: 400 17px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif; color: #D70015; animation-delay: .06s">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3 M10 16l4-4-4-4 M14 12H4"></path></svg>Log out
+      </button>
+      <p style="margin: 22px 0 0; text-align: center; font-size: 13px; color: #8A8A8E">$aveMate · Version 1.0.0</p>
+    </div>
+    <div style="position: absolute; left: 15px; right: 15px; bottom: 15px; transform: {{tabT}}; transform-origin: center bottom; transition: transform .5s cubic-bezier(.3,1.3,.5,1)">
+    <div aria-hidden="true" style="position: absolute; z-index: -1; left: -15px; right: -15px; bottom: -15px; height: 120px; pointer-events: none; background: linear-gradient(rgba(242,242,247,0), rgba(242,242,247,.92) 70%)"></div>
+    <nav aria-label="Main" class="glass" style="height: 64px; box-sizing: border-box; border-radius: 999px; padding: 5px; display: flex; gap: 2px"><a href="Home.dc.html" class="tab" style="flex: 1; height: 54px; border-radius: 999px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #3A3A3C; font: 600 10px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif; text-decoration: none"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11.1 2.8a1.4 1.4 0 0 1 1.8 0l8.2 7a1.5 1.5 0 0 1-1 2.7H19V20a1.5 1.5 0 0 1-1.5 1.5H15v-5.5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5.5H6.5A1.5 1.5 0 0 1 5 20v-7.5h-1.1a1.5 1.5 0 0 1-1-2.7Z"></path></svg><span style="opacity: {{tabLabelOp}}; transition: opacity .25s ease">Home</span></a><a href="Wallet.dc.html" class="tab" style="flex: 1; height: 54px; border-radius: 999px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #3A3A3C; font: 600 10px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif; text-decoration: none"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V5.5A1.5 1.5 0 0 0 17.5 4H6a3 3 0 0 0-3 3"></path><rect x="3" y="7" width="18" height="13" rx="3"></rect><path d="M21 11.5h-4a2 2 0 0 0 0 4h4"></path></svg><span style="opacity: {{tabLabelOp}}; transition: opacity .25s ease">Wallet</span></a><a href="Notifications.dc.html" class="tab" style="flex: 1; height: 54px; border-radius: 999px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #3A3A3C; font: 600 10px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif; text-decoration: none"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15.5V11a6 6 0 0 0-12 0v4.5L4.5 18h15Z"></path><path d="M9.8 21a2.4 2.4 0 0 0 4.4 0"></path></svg><span style="opacity: {{tabLabelOp}}; transition: opacity .25s ease">Alerts</span></a><span class="tab" aria-current="page" style="flex: 1; height: 54px; border-radius: 999px; background: rgba(165,0,0,.10); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: {{accent}}; font: 600 10px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"></circle><circle cx="12" cy="10" r="3.2"></circle><path d="M6.3 18.7a7 7 0 0 1 11.4 0"></path></svg><span style="opacity: {{tabLabelOp}}; transition: opacity .25s ease">Profile</span></span></nav>
+  </div>
+  <div style="position: absolute; top: 0; left: 0; right: 0; box-sizing: border-box; height: 104px; padding: 50px 15px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: rgba(242,242,247,.72); -webkit-backdrop-filter: blur(16px) saturate(180%); backdrop-filter: blur(16px) saturate(180%); -webkit-mask-image: linear-gradient(#000 calc(100% - 14px), transparent); mask-image: linear-gradient(#000 calc(100% - 14px), transparent)">
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: -24px; height: 24px; pointer-events: none; background: linear-gradient(rgba(242,242,247,.85), rgba(242,242,247,0)); opacity: {{barTitleOp}}; transition: opacity .25s ease"></div>
+<span style="width: 44px; flex-shrink: 0"></span><span style="flex-grow: 1; text-align: center; font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: {{barTitleOp}}; transition: opacity .25s ease">Profile</span><span style="width: 44px; flex-shrink: 0"></span>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{isInfo}}" hint-placeholder-val="{{ false }}">
+    <div onScroll="{{onScroll}}" style="height: 100%; box-sizing: border-box; overflow-y: auto; padding: 119px 15px 15px">
+      <div style="display: flex; flex-direction: column; align-items: center; margin-top: 15px">
+        <div style="position: relative; animation: pop .36s cubic-bezier(.3,1.4,.5,1) .02s both">
+          <img src="avatar.png" alt="Profile photo" style="width: 104px; height: 104px; border-radius: 50%; object-fit: cover; background: #E5E5EA; box-shadow: 0 10px 24px rgba(0,0,0,.12)">
+          <sc-if value="{{editing}}" hint-placeholder-val="{{ false }}">
+            <button type="button" class="press" onClick="{{changePhoto}}" aria-label="Change photo" style="position: absolute; right: -2px; bottom: -2px; width: 36px; height: 36px; border-radius: 50%; border: 3px solid #F2F2F7; background: {{accent}}; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; animation: pop .21s cubic-bezier(.3,1.6,.5,1) both"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2.5h6L16.5 7h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5Z M12 16a3 3 0 1 0 0-6a3 3 0 1 0 0 6Z"></path></svg></button>
+          </sc-if>
+        </div>
+      </div>
+      <sc-for list="{{sections}}" as="sec" hint-placeholder-count="2">
+        <p style="margin: 22px 4px 8px; font-size: 13px; font-weight: 600; color: #5E5E63; letter-spacing: .2px">{{sec.label}}</p>
+        <div style="background: #fff; border-radius: 26px; overflow: hidden; animation: rise .33s cubic-bezier(.2,.9,.25,1) {{sec.delay}} both">
+          <sc-for list="{{sec.fields}}" as="fd" hint-placeholder-count="4">
+            <label class="row" style="display: flex; align-items: center; gap: 12px; padding: 0 16px; border-top: {{fd.border}}"><span style="font-size: 17px; flex-shrink: 0">{{fd.label}}</span><sc-if value="{{fd.isText}}" hint-placeholder-val="{{ true }}"><input class="field" type="{{fd.type}}" value="{{fd.value}}" onChange="{{fd.set}}" readOnly="{{notEditing}}" autocomplete="{{fd.ac}}"></sc-if><sc-if value="{{fd.isDate}}" hint-placeholder-val="{{ false }}"><button type="button" class="date-btn" onClick="{{fd.open}}" disabled="{{notEditing}}" aria-label="Date of birth, {{fd.dateText}}"><span class="date-pill">{{fd.dateText}}</span></button></sc-if></label>
+          </sc-for>
+        </div>
+      </sc-for>
+      <p style="margin: 22px 0 0; text-align: center; font-size: 13px; color: #8A8A8E">$aveMate · Version 1.0.0</p>
+    </div>
+  <div style="position: absolute; top: 0; left: 0; right: 0; box-sizing: border-box; height: 104px; padding: 50px 15px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: rgba(242,242,247,.72); -webkit-backdrop-filter: blur(16px) saturate(180%); backdrop-filter: blur(16px) saturate(180%); -webkit-mask-image: linear-gradient(#000 calc(100% - 14px), transparent); mask-image: linear-gradient(#000 calc(100% - 14px), transparent)">
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: -24px; height: 24px; pointer-events: none; background: linear-gradient(rgba(242,242,247,.85), rgba(242,242,247,0)); opacity: {{barTitleOp}}; transition: opacity .25s ease"></div>
+        <button type="button" class="glass press" onClick="{{toMain}}" aria-label="Back to profile" style="width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #1C1C1E; cursor: pointer; padding: 0"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"></path></svg></button>
+        <h1 style="margin: 0; flex-grow: 1; text-align: center; font-size: 17px; font-weight: 600">Profile information</h1>
+        <button type="button" class="press" onClick="{{toggleEdit}}" style="height: 44px; padding: 0 18px; border-radius: 999px; border: 0; background: {{editBg}}; color: {{editFg}}; font: 600 16px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif; cursor: pointer; box-shadow: {{editShadow}}; transition: background-color .25s ease, color .25s ease">{{editLabel}}</button>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{alertOpen}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: rgba(0,0,0,.3); animation: fade .2s ease both"></div>
+    <div role="alertdialog" aria-modal="true" aria-label="{{alertTitle}}" style="position: absolute; left: 50%; top: 50%; width: 310px; margin-left: -155px; margin-top: -140px; box-sizing: border-box; padding: 24px 18px 16px; border-radius: 34px; background: rgba(250,250,252,.94); -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%); box-shadow: inset 0 1px 0 #fff, 0 20px 50px rgba(0,0,0,.25); text-align: center; animation: alertIn .35s cubic-bezier(.3,1.3,.5,1) both">
+      <h2 style="margin: 0; font-size: 18px; font-weight: 700">{{alertTitle}}</h2>
+      <p style="margin: 8px 0 0; font-size: 15px; line-height: 1.4; color: #3A3A3C">{{alertMsg}}</p>
+      <sc-if value="{{isRate}}" hint-placeholder-val="{{ false }}">
+        <div role="radiogroup" aria-label="Rating" style="display: flex; justify-content: center; gap: 6px; margin-top: 15px">
+          <sc-for list="{{stars}}" as="st" hint-placeholder-count="5">
+            <button type="button" class="star" role="radio" aria-checked="{{st.on}}" aria-label="{{st.label}}" onClick="{{st.pick}}" style="width: 44px; height: 44px; border: 0; background: none; padding: 0; cursor: pointer; color: {{st.color}}"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.9l-5.3 2.7 1-5.8-4.2-4.1 5.9-.9Z"></path></svg></button>
+          </sc-for>
+        </div>
+      </sc-if>
+      <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 15px">
+        <sc-if value="{{isLogout}}" hint-placeholder-val="{{ true }}">
+          <a href="Main.dc.html" class="press" style="height: 50px; border-radius: 999px; background: rgba(215,0,21,.10); color: #D70015; font: 600 17px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif; display: flex; align-items: center; justify-content: center; text-decoration: none">Log out</a>
+        </sc-if>
+        <sc-if value="{{isRate}}" hint-placeholder-val="{{ false }}">
+          <button type="button" class="press" onClick="{{submitRating}}" style="height: 54px; width: 100%; box-sizing: border-box; border: 0; border-radius: 999px; background: {{accent}}; color: #fff; display: flex; align-items: center; justify-content: center; gap: 10px; font: 600 17px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif; letter-spacing: -0.2px; text-decoration: none; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -1px 0 rgba(0,0,0,.15), 0 8px 20px rgba(165,0,0,.28); height: 50px">Submit</button>
+        </sc-if>
+        <button type="button" class="press soft" onClick="{{closeAlert}}" style="height: 50px; border: 0; border-radius: 999px; background: rgba(120,120,128,.12); color: #1C1C1E; font: 600 17px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif; cursor: pointer">{{cancelLabel}}</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; top: 12px; left: 0; right: 0; display: flex; justify-content: center; pointer-events: none"><div role="status" class="glass" style="padding: 12px 20px; border-radius: 999px; font-size: 15px; font-weight: 600; animation: slideDown .45s cubic-bezier(.3,1.4,.5,1) both">{{toast}}</div></div>
+  </sc-if>
+  <sc-if value="{{dpOpen}}" hint-placeholder-val="{{ false }}">
+    <button type="button" aria-label="Close calendar" onClick="{{dpClose}}" style="position: absolute; inset: 0; border: 0; padding: 0; background: rgba(0,0,0,.12); cursor: default; animation: fade .2s ease both"></button>
+    <div role="dialog" aria-modal="true" aria-label="Choose a date" style="position: absolute; left: 50%; top: 50%; width: 352px; margin-left: -176px; margin-top: -200px; box-sizing: border-box; padding: 15px 15px 12px; border-radius: 30px; background: rgba(250,250,252,.88); -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%); box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 20px 50px rgba(0,0,0,.22); transform-origin: center; animation: menuIn .38s cubic-bezier(.3,1.35,.5,1) both">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 2px 0 6px">
+        <span style="font-size: 17px; font-weight: 600; color: #1C1C1E">{{dpMonthLabel}}</span>
+        <span style="display: flex; gap: 6px">
+          <button type="button" class="press" onClick="{{dpPrev}}" aria-label="Previous month" style="width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(118,118,128,.12); color: {{accent}}; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m10 3-5 5 5 5"></path></svg></button>
+          <button type="button" class="press" onClick="{{dpNext}}" aria-label="Next month" style="width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(118,118,128,.12); color: {{accent}}; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3 5 5-5 5"></path></svg></button>
+        </span>
+      </div>
+      <div aria-hidden="true" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-top: 12px; text-align: center; font-size: 13px; font-weight: 600; color: #8A8A8E; letter-spacing: .3px">
+        <span>SUN</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span>
+      </div>
+      <div role="grid" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 2px; margin-top: 6px">
+        <sc-for list="{{dpDays}}" as="d" hint-placeholder-count="35">
+          <button type="button" class="dp-day" onClick="{{d.pick}}" aria-label="{{d.aria}}" aria-pressed="{{d.on}}" tabindex="{{d.tab}}" style="justify-self: center; width: 42px; height: 42px; border: 0; border-radius: 50%; background: {{d.bg}}; color: {{d.color}}; font: {{d.weight}} 19px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif; font-variant-numeric: tabular-nums; cursor: pointer; padding: 0; visibility: {{d.vis}}">{{d.label}}</button>
+        </sc-for>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding: 0 4px">
+        <button type="button" class="text-link" onClick="{{dpToday}}" style="border: 0; background: none; font: 600 15px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif; color: {{accent}}; cursor: pointer; min-height: 40px; padding: 0">Today</button>
+        <button type="button" class="press" onClick="{{dpClose}}" style="height: 40px; padding: 0 20px; border: 0; border-radius: 999px; background: {{accent}}; color: #fff; font: 600 15px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif; cursor: pointer">Done</button>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#A50000","options":["#A50000","#C62828","#1F4FD1","#111111"]},"start":{"editor":"enum","default":"main","options":["main","info"]},"$preview":{"width":414,"height":896}}'>
+const P_ICONS = {
+  gear: 'M12 15a3 3 0 1 0 0-6a3 3 0 1 0 0 6Z M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5a7.5 7.5 0 0 0-2.6 1.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.5 7.5 0 0 0 2.6-1.5l2.4 1 2-3.4Z',
+  shield: 'M12 3 4.5 6v5.5c0 4.5 3.2 8.2 7.5 9.5 4.3-1.3 7.5-5 7.5-9.5V6Z M9 12l2 2 4-4',
+  eye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z M12 15a3 3 0 1 0 0-6a3 3 0 1 0 0 6Z',
+  help: 'M12 21a9 9 0 1 0 0-18a9 9 0 1 0 0 18Z M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.3-2.5 3.9 M12 17h.01',
+  star: 'M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.9l-5.3 2.7 1-5.8-4.2-4.1 5.9-.9Z'
+};
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const p = { name: 'Cameron IV', email: 'cameroniv@gmail.com', phone: '070 270 103', dob: '2000-01-27', city: 'Phnom Penh', district: 'Toul Kork', commune: 'Boeng Salang', village: 'Boeng Salang', house: '101', street: '664' };
+    this.state = { view: props.start === 'info' ? 'info' : 'main', editing: false, p, draft: p, alert: null, rating: 0, toast: '' };
+  }
+  componentWillUnmount() { clearTimeout(this.tt); }
+  showToast(m) { clearTimeout(this.tt); this.setState({ toast: m }); this.tt = setTimeout(() => this.setState({ toast: '' }), 2400); }
+  __dp() {
+    const s = this.state; const TODAY_ISO = '2026-11-02';
+    const ML = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const MS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const iso = (y, m, d) => y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+    const fmt = (v) => { const [y, m, d] = v.split('-').map(Number); return MS[m - 1] + ' ' + d + ', ' + y; };
+    const keys = [
+      { k: 'dob', get: () => (this.state.editing ? this.state.draft : this.state.p).dob, set: (v) => this.setState({ draft: { ...this.state.draft, dob: v } }) }
+    ];
+    const out = {};
+    keys.forEach((o) => {
+      const v = o.get();
+      out['dpText_' + o.k] = v ? fmt(v) : 'Select';
+      out['dpOpen_' + o.k] = () => { const [y, m] = (v || TODAY_ISO).split('-').map(Number); this.setState({ dp: { k: o.k, y, m: m - 1 } }); };
+    });
+    const dp = s.dp;
+    out.dpOpen = !!dp;
+    out.dpClose = () => this.setState({ dp: null });
+    out.dpDays = []; out.dpMonthLabel = ''; out.dpPrev = () => {}; out.dpNext = () => {}; out.dpToday = () => {};
+    if (dp) {
+      const o = keys.find((x) => x.k === dp.k) || keys[0];
+      const sel = o.get();
+      const first = new Date(dp.y, dp.m, 1).getDay();
+      const n = new Date(dp.y, dp.m + 1, 0).getDate();
+      const days = [];
+      for (let i = 0; i < first; i++) days.push({ label: '', vis: 'hidden', tab: '-1', on: false, aria: '', bg: 'transparent', color: 'transparent', weight: 400, pick: () => {} });
+      for (let d = 1; d <= n; d++) {
+        const v = iso(dp.y, dp.m, d); const on = v === sel; const today = v === TODAY_ISO;
+        days.push({ label: d, vis: 'visible', tab: '0', on, aria: ML[dp.m] + ' ' + d + ', ' + dp.y + (today ? ', today' : ''),
+          bg: on ? (this.props.accent ?? '#A50000') : 'transparent', color: on ? '#fff' : (today ? (this.props.accent ?? '#A50000') : '#1C1C1E'), weight: on || today ? 600 : 400,
+          pick: () => { o.set(v); clearTimeout(this.__dpt); this.__dpt = setTimeout(() => this.setState({ dp: null }), 180); } });
+      }
+      out.dpDays = days;
+      out.dpMonthLabel = ML[dp.m] + ' ' + dp.y;
+      out.dpPrev = () => this.setState({ dp: { ...dp, m: dp.m === 0 ? 11 : dp.m - 1, y: dp.m === 0 ? dp.y - 1 : dp.y } });
+      out.dpNext = () => this.setState({ dp: { ...dp, m: dp.m === 11 ? 0 : dp.m + 1, y: dp.m === 11 ? dp.y + 1 : dp.y } });
+      out.dpToday = () => { o.set(TODAY_ISO); this.setState({ dp: { ...dp, y: 2026, m: 10 } }); };
+    }
+    return out;
+  }
+  renderVals() {
+    const __sc = { onScroll: (e) => { const y = e.currentTarget.scrollTop; const last = this.__lastY || 0; this.__lastY = y; const v = y > 36; let mini = !!this.state.tabMini; if (y > 120 && y > last + 4) mini = true; else if (y < last - 4 || y < 60) mini = false; if (v !== !!this.state.scrolled || mini !== !!this.state.tabMini) this.setState({ scrolled: v, tabMini: mini }); }, barTitleOp: this.state.scrolled ? 1 : 0, barLine: this.state.scrolled ? 'rgba(60,60,67,.16)' : 'transparent', tabT: this.state.tabMini ? 'translateY(10px) scale(.84)' : 'none', tabLabelOp: this.state.tabMini ? 0 : 1, sheetDy: (this.state.sheetDy || 0) + 'px', sheetTrans: this.state.sheetDragging ? 'none' : 'transform .45s cubic-bezier(.3,1.2,.5,1)', grabDown: (e) => { this.__sd = { y: e.clientY }; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {} this.setState({ sheetDragging: true }); }, grabMove: (e) => { if (!this.__sd) return; const dy = e.clientY - this.__sd.y; this.setState({ sheetDy: dy > 0 ? dy : dy / 4 }); }, grabUp: () => { if (!this.__sd) return; this.__sd = null; if ((this.state.sheetDy || 0) > 110 && !this.state.paying) { this.setState({ sheetDragging: false, sheetDy: 900 }); clearTimeout(this.__sdt); this.__sdt = setTimeout(() => this.setState({ sheet: null, sheetDy: 0, err: '' }), 280); } else this.setState({ sheetDragging: false, sheetDy: 0 }); } };
+    
+    const s = this.state; const accent = this.props.accent ?? '#A50000';
+    const d = s.editing ? s.draft : s.p;
+    const soon = () => this.showToast('This screen isn’t designed yet');
+    const __d = this.__dp();
+    const field = (label, key, type, ac) => ({ label, type: type || 'text', ac: ac || 'off', value: d[key], isDate: type === 'date', isText: type !== 'date', open: __d.dpOpen_dob, dateText: __d.dpText_dob, set: (e) => this.setState({ draft: { ...this.state.draft, [key]: e.target.value } }) });
+    const withBorders = (arr) => arr.map((f, i) => ({ ...f, border: i ? 'none' : '0' }));
+    const alertTitle = s.alert === 'logout' ? 'Log out of $aveMate?' : 'Enjoying $aveMate?';
+    return { ...__sc, ...__d,
+      accent,
+      isMain: s.view === 'main', isInfo: s.view === 'info',
+      p: s.p,
+      openInfo: () => this.setState({ view: 'info' }),
+      toMain: () => this.setState({ view: 'main', editing: false }),
+      menu: [
+        { label: 'Settings', icon: P_ICONS.gear, color: '#8E8E93', value: '', go: soon },
+        { label: 'Account & security', icon: P_ICONS.shield, color: '#248A3D', value: '', go: soon },
+        { label: 'App appearance', icon: P_ICONS.eye, color: '#2F7BF6', value: 'Light', go: soon },
+        { label: 'Help & support', icon: P_ICONS.help, color: '#E07800', value: '', go: soon },
+        { label: 'Rate us', icon: P_ICONS.star, color: '#E0A800', value: s.rating ? s.rating + '★' : '', go: () => this.setState({ alert: 'rate' }) }
+      ].map((m, i) => ({ ...m, border: i ? 'none' : '0' })),
+      askLogout: () => this.setState({ alert: 'logout' }),
+      editing: s.editing, notEditing: !s.editing,
+      editLabel: s.editing ? 'Save' : 'Edit',
+      editBg: s.editing ? accent : 'rgba(255,255,255,.7)', editFg: s.editing ? '#fff' : '#1C1C1E',
+      editShadow: s.editing ? '0 6px 14px rgba(165,0,0,.28)' : 'inset 0 1px 0 #fff, 0 8px 28px rgba(0,0,0,.10)',
+      toggleEdit: () => {
+        if (!s.editing) { this.setState({ editing: true, draft: s.p }); return; }
+        if (!s.draft.name.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.draft.email.trim())) { this.showToast('Add a name and a valid email'); return; }
+        this.setState({ editing: false, p: s.draft }); this.showToast('Profile updated');
+      },
+      changePhoto: () => this.showToast('Photo picker opens here'),
+      sections: [
+        { label: 'PERSONAL', delay: '.1s', fields: withBorders([field('Full name', 'name', 'text', 'name'), field('Email', 'email', 'email', 'email'), field('Phone', 'phone', 'tel', 'tel'), field('Date of birth', 'dob', 'date', 'bday')]) },
+        { label: 'ADDRESS', delay: '.16s', fields: withBorders([field('City/Province', 'city'), field('District/Khan', 'district'), field('Commune/Sangkat', 'commune'), field('Village', 'village'), field('House no.', 'house'), field('Street no.', 'street')]) }
+      ],
+      alertOpen: !!s.alert, isLogout: s.alert === 'logout', isRate: s.alert === 'rate',
+      alertTitle, alertMsg: s.alert === 'logout' ? 'You’ll need to sign in again to see your savings.' : 'Tap a star to rate your experience.',
+      cancelLabel: s.alert === 'logout' ? 'Cancel' : 'Not now',
+      closeAlert: () => this.setState({ alert: null }),
+      stars: [1, 2, 3, 4, 5].map((n) => ({ on: s.rating === n, label: n + (n === 1 ? ' star' : ' stars'), color: n <= s.rating ? '#E0A800' : '#D1D1D6', pick: () => this.setState({ rating: n }) })),
+      submitRating: () => { if (!s.rating) return; this.setState({ alert: null }); this.showToast('Thanks for rating us ' + s.rating + (s.rating === 1 ? ' star' : ' stars') + '!'); },
+      toast: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>
