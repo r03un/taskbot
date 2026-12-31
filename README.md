@@ -1,86 +1,92 @@
-# CheckinMe Glass
+# $aveMate web app
 
-CheckinMe Glass is a Telegram Mini App with a liquid-glass look and its own bot. It is separate from Sprint Tasks.
+A standalone version of the $aveMate prototype. It runs full screen as a Telegram Mini App, as an iPhone Home Screen app, or in any browser.
 
-It has these screens:
-- Home and Dashboard
-- Attendance (check in and out, with location)
-- Task, Activity, Leave, Overtime, Claim/Budget and My Calendar
-- Explore (work certificate requests) and Profile
+## What's in this folder
 
-When someone sends a request, the owner gets Approve and Reject buttons in Telegram. The owner can also approve inside the app.
-
-Sign-in uses Telegram, so there are no passwords. Data is kept in one SQLite file. It runs on Node 22 or later with a single dependency, Express.
-
-## Set it up (about 10 minutes)
-
-### 1. Make the bot
-1. In Telegram, open **@BotFather** and send `/newbot`.
-2. Give it a name, for example *CheckinMe Glass*, and a username ending in `bot`.
-3. BotFather replies with a **token**. Keep it private: don't paste it in chats. It goes into Railway in step 4.
-
-### 2. Add the folder to your repo
-Unzip the package and copy the `checkinme` folder into the top of your `taskbot` repo:
-
-```
-taskbot/
-  ... (Sprint Tasks files, unchanged)
-  checkinme/
-```
-
-Then commit and push:
-
-```
-git add checkinme
-git commit -m "Add CheckinMe Glass mini app"
-git push
-```
-
-### 3. Add a Railway service
-1. In the same Railway project, click **+ New → GitHub Repo** and pick `r03un/taskbot` again.
-2. In that new service's **Settings**:
-   - Set **Root Directory** to `checkinme`.
-   - Leave the start command as is. Railway runs `npm start`.
-   - Under **Networking**, click **Generate Domain** and copy the `https://…up.railway.app` address.
-3. Right-click the service and choose **Attach volume**, with the mount path `/data`. Without a volume, your data is wiped on every deploy.
-
-### 4. Add the variables
-In the service, open **Variables** and add:
-
-| Name | Value |
+| File | What it is |
 |---|---|
-| `CHECKINME_BOT_TOKEN` | the token from BotFather |
-| `WEB_APP_URL` | the domain from step 3, e.g. `https://checkinme-production.up.railway.app` |
-| `DATA_DIR` | `/data` |
-| `OWNER_ID` | your Telegram id (see step 5) |
-| `WORK_START` | optional, default `08:00`. A check-in at or before this time counts as on time |
-| `TZ_NAME` | optional, default `Asia/Phnom_Penh` |
+| `index.html` | The page Telegram opens |
+| `app.js` | Runs the screens and moves between them (iOS-style push/back, Telegram Back button) |
+| `preact.min.js` | Small UI library the app uses |
+| `screens/*.dc.html` | The screens, copied unchanged from the design canvas |
+| `avatar.png` | Cameron's profile photo |
 
-### 5. Find your Telegram id
-1. Deploy once.
-2. Open your new bot and send `/id`.
-3. It replies with your number. Put that number in `OWNER_ID`, and Railway redeploys.
+To update a screen after changing the design, replace its file in `screens/`.
 
-### 6. Open it
-Send `/start` to the bot and tap **Open CheckinMe**. The menu button next to the chat box opens the app too.
+## 1. Serve the folder from your server
 
-To add teammates, send them the bot link (`t.me/yourbot`). Each person who opens the app becomes a member.
+Copy the whole `savemate` folder into your repo, then make your server serve it at `/savemate/` as static files. The URL must end in a slash so the files load.
 
-## Try it on your computer
+**Node (Express)**
+```js
+const path = require('path');
+app.use('/savemate', express.static(path.join(__dirname, 'savemate')));
 ```
-cd checkinme
-npm install
-npm run dev
+
+**Python (FastAPI)**
+```python
+from fastapi.staticfiles import StaticFiles
+app.mount("/savemate", StaticFiles(directory="savemate", html=True), name="savemate")
 ```
-Then open http://localhost:3000. Dev mode signs you in as a demo user, and that user is the owner. Never set `DEV_USER` on Railway.
 
-## Files
-- `server.js`: the API, the Telegram sign-in check and the bot
-- `db.js`: the tables
-- `public/`: the app (index.html, style.css, app.js, logo.png)
+**Python (aiohttp)**
+```python
+app.router.add_static("/savemate/", path="savemate", show_index=False)
+# and serve index.html for /savemate/
+```
 
-## If something goes wrong
-- **"Open CheckinMe from Telegram to sign in."** You opened the web address in a normal browser. Open the app from the bot instead.
-- **The bot doesn't reply.** Check `CHECKINME_BOT_TOKEN`. Also make sure this token isn't used by another running service, because only one service can read a bot's messages.
-- **The data reset after a deploy.** The `/data` volume is missing, or `DATA_DIR` isn't set.
-- **The location is empty.** The phone blocked location access for Telegram. Check-in still works without it.
+Deploy to Railway, then open `https://YOUR-APP.up.railway.app/savemate/` in a browser to check it loads.
+
+## 2. Open it from your Telegram bot
+
+**Option A, no code (BotFather)**
+1. In BotFather send `/newapp` and choose your bot.
+2. Give it a title ($aveMate), a short description and a photo (640 × 360).
+3. When asked for the URL, send `https://YOUR-APP.up.railway.app/savemate/`
+4. Give it a short name, for example `savemate`.
+5. Your link is `https://t.me/YOUR_BOT/savemate`. Anyone who taps it opens $aveMate inside Telegram.
+
+**Option B, a button in the chat (`/savemate` command)**
+
+Reply to `/savemate` with an inline button of type `web_app`:
+
+```js
+// grammY / Telegraf (Node)
+bot.command('savemate', (ctx) => ctx.reply('Open $aveMate', {
+  reply_markup: { inline_keyboard: [[{ text: '🐷 Open $aveMate', web_app: { url: process.env.BASE_URL + '/savemate/' } }]] }
+}));
+```
+
+```python
+# python-telegram-bot
+from telegram import InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
+async def savemate(update, context):
+    kb = InlineKeyboardMarkup([[InlineKeyboardButton("🐷 Open $aveMate", web_app=WebAppInfo(url=BASE_URL + "/savemate/"))]])
+    await update.message.reply_text("Open $aveMate", reply_markup=kb)
+app.add_handler(CommandHandler("savemate", savemate))
+```
+
+```python
+# aiogram 3
+from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
+@dp.message(Command("savemate"))
+async def savemate(m):
+    kb = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="🐷 Open $aveMate", web_app=WebAppInfo(url=BASE_URL + "/savemate/"))]])
+    await m.answer("Open $aveMate", reply_markup=kb)
+```
+
+Then add the command to the bot's menu in BotFather: `/setcommands` → `savemate - Open $aveMate`.
+
+Your Sprint Tasks menu button stays as it is.
+
+## Opening a specific screen
+
+Add `?screen=` to the URL: `/savemate/?screen=Home`, `Wallet`, `Goals`, `Expenses`, `Notifications` or `Profile`.
+With the BotFather link, use `https://t.me/YOUR_BOT/savemate?startapp=Home`.
+
+## Notes
+
+- Inside Telegram the app opens full screen, uses Telegram's Back button and stops swipe-down from closing it by accident.
+- It's a prototype: data is sample data and resets when the app is reopened. Each screen starts fresh when you open it, as on the design canvas.
+- No real payments, sign-ins or bank links happen.
